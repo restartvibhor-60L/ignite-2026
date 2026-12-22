@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgriSense — Intelligence From The Ground Up</title>
+  <title>AgriSense — Interactive 3D Farming Guide</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#070907" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,9 +12,8 @@
   <style>
     :root {
       --bg: #070907;
-      --bg-soft: #0c100c;
       --glass: rgba(255, 255, 255, 0.045);
-      --glass-strong: rgba(16, 20, 16, 0.74);
+      --glass-strong: rgba(15, 19, 15, 0.78);
       --border: rgba(242, 240, 230, 0.14);
       --cream: #f2f0e6;
       --muted: rgba(242, 240, 230, 0.62);
@@ -36,17 +35,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .serif-it {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-weight: 500;
-    }
+    .serif-it { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; }
 
-    /* Ambient floating gold dust + flowing 3D horizon grid */
-    #ambientCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%;
-      z-index: 0; pointer-events: none;
-    }
+    /* Ambient Flowing 3D Horizon Grid */
     .horizon-grid {
       position: fixed; left: -20%; right: -20%; bottom: -140px; height: 52vh;
       perspective: 420px; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.36;
@@ -62,10 +53,7 @@
       transform: rotateX(72deg); transform-origin: center bottom;
       animation: gridFlow 7s linear infinite;
     }
-    @keyframes gridFlow {
-      0% { background-position: 0 0; }
-      100% { background-position: 0 56px; }
-    }
+    @keyframes gridFlow { 0% { background-position: 0 0; } 100% { background-position: 0 56px; } }
 
     /* Header */
     header {
@@ -77,10 +65,7 @@
       border-bottom: 1px solid rgba(242, 240, 230, 0.09);
       gap: 12px; flex-wrap: wrap;
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 500; font-size: 1.05rem; color: var(--cream); cursor: pointer;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 1.05rem; color: var(--cream); cursor: pointer; }
     .brand-mark {
       width: 24px; height: 24px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #d8c89e, #5e744e 65%, #070907);
@@ -95,15 +80,12 @@
     /* Progress Rail */
     .progress-wrap { position: relative; z-index: 20; max-width: 820px; margin: 22px auto 0; padding: 0 20px; }
     .step-track { display: flex; justify-content: space-between; position: relative; margin-bottom: 10px; }
-    .step-track::before {
-      content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 2px;
-      background: rgba(242, 240, 230, 0.14); transform: translateY(-50%);
-    }
+    .step-track::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(242,240,230,0.14); transform: translateY(-50%); }
     .progress-fill {
       position: absolute; top: 50%; left: 0; height: 2px; width: 0%;
       background: linear-gradient(90deg, var(--moss), var(--gold));
-      box-shadow: 0 0 14px rgba(216, 200, 158, 0.65);
-      transform: translateY(-50%); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); z-index: 1;
+      box-shadow: 0 0 14px rgba(216,200,158,0.65);
+      transform: translateY(-50%); transition: width 0.6s cubic-bezier(0.22,1,0.36,1); z-index: 1;
     }
     .s-dot {
       position: relative; z-index: 2; width: 30px; height: 30px; border-radius: 50%;
@@ -112,10 +94,7 @@
       cursor: pointer; transition: all 0.3s ease;
     }
     .s-dot.done { background: var(--moss); color: #070907; border-color: var(--moss); }
-    .s-dot.active {
-      background: var(--cream); color: #070907; border-color: #fff;
-      transform: scale(1.22); box-shadow: 0 0 22px rgba(242, 240, 230, 0.5);
-    }
+    .s-dot.active { background: var(--cream); color: #070907; border-color: #fff; transform: scale(1.22); box-shadow: 0 0 22px rgba(242,240,230,0.5); }
     .step-labels { display: flex; justify-content: space-between; font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
 
     /* Main Stage */
@@ -131,132 +110,101 @@
     .shell {
       position: relative; background: var(--glass-strong);
       backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
-      border: 1px solid var(--border); border-radius: 28px; padding: 36px 34px;
+      border: 1px solid var(--border); border-radius: 28px; padding: 34px 32px;
       box-shadow: 0 36px 90px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(242, 240, 230, 0.16);
       transform-style: preserve-3d; transition: transform 0.2s ease-out; overflow: hidden;
       --mx: 50%; --my: 50%;
     }
     .shell::before, .opt-card::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(216, 200, 158, 0.15), rgba(163, 189, 140, 0.06) 35%, transparent 70%);
+      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(216,200,158,0.15), rgba(163,189,140,0.06) 35%, transparent 70%);
       opacity: 0; transition: opacity 0.3s ease; z-index: 0;
     }
     .shell:hover::before, .opt-card:hover::before { opacity: 1; }
     .shell > *, .opt-card > * { position: relative; z-index: 1; }
     @media (max-width: 640px) { .shell { padding: 24px 18px; } }
 
-    .eyebrow { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--moss); margin-bottom: 12px; }
-    .shell h1, .shell h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 400; line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 12px; }
+    .eyebrow { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--moss); margin-bottom: 10px; }
+    .shell h1, .shell h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 400; line-height: 1.08; letter-spacing: -0.025em; margin-bottom: 10px; }
     .shell h1 .serif-it, .shell h2 .serif-it { color: var(--gold); font-size: 1.08em; }
-    .lead { color: var(--muted); font-size: 0.95rem; line-height: 1.6; max-width: 640px; margin-bottom: 20px; }
+    .lead { color: var(--muted); font-size: 0.94rem; line-height: 1.6; max-width: 640px; margin-bottom: 18px; }
 
-    /* Slide-specific Interactive Visual Stage Box */
-    .visual-stage {
-      position: relative; width: 100%; height: 170px;
+    /* Interactive Playground Canvas Box */
+    .play-stage {
+      position: relative; width: 100%; height: 210px;
       border-radius: 20px; overflow: hidden;
       border: 1px solid var(--border);
-      background: rgba(7, 9, 7, 0.65);
+      background: radial-gradient(circle at center, rgba(163,189,140,0.08), rgba(7,9,7,0.88) 72%);
       margin-bottom: 22px;
-      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.55);
-      cursor: pointer;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.6);
+      cursor: crosshair;
+      touch-action: none;
     }
-    .visual-stage canvas { width: 100%; height: 100%; display: block; }
-    .visual-badge {
+    .play-stage canvas { width: 100%; height: 100%; display: block; }
+    .play-hint {
       position: absolute; bottom: 12px; left: 14px;
       padding: 5px 12px; border-radius: 999px;
-      background: rgba(7, 9, 7, 0.7); border: 1px solid var(--border);
-      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold);
+      background: rgba(7, 9, 7, 0.76); border: 1px solid var(--border);
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold);
       pointer-events: none;
     }
 
-    /* GPS Radar Sweep (Slide 4) */
+    /* Slide 4 Radar Sweep */
     .radar-box {
-      position: relative; width: 100%; height: 140px;
+      position: relative; width: 100%; min-height: 130px;
       border-radius: 18px; border: 1px solid var(--border);
-      background: radial-gradient(circle at center, rgba(163,189,140,0.12), rgba(7,9,7,0.8) 70%);
+      background: radial-gradient(circle at center, rgba(163,189,140,0.12), rgba(7,9,7,0.82) 70%);
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 24px; gap: 16px; margin: 16px 0; overflow: hidden;
+      padding: 16px 22px; gap: 16px; margin: 14px 0 18px; flex-wrap: wrap;
     }
     .radar-disc {
-      position: relative; width: 96px; height: 96px; border-radius: 50%; flex-shrink: 0;
-      border: 1px solid rgba(163, 189, 140, 0.45);
-      box-shadow: inset 0 0 18px rgba(163, 189, 140, 0.2);
-      display: grid; place-items: center;
+      position: relative; width: 92px; height: 92px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(163,189,140,0.45); display: grid; place-items: center;
+      box-shadow: inset 0 0 18px rgba(163,189,140,0.2);
     }
-    .radar-disc::before {
-      content: ""; position: absolute; inset: 14px; border-radius: 50%;
-      border: 1px dashed rgba(216, 200, 158, 0.35);
-    }
+    .radar-disc::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(216,200,158,0.35); }
     .radar-sweep {
       position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(from 0deg, rgba(163,189,140,0.55) 0deg, transparent 70deg);
-      animation: sweep 2.6s linear infinite;
+      background: conic-gradient(from 0deg, rgba(163,189,140,0.58) 0deg, transparent 70deg);
+      animation: sweep 2.5s linear infinite;
     }
-    .radar-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--gold); box-shadow: 0 0 14px var(--gold); z-index: 2;
-    }
+    .radar-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); z-index: 2; }
     @keyframes sweep { to { transform: rotate(360deg); } }
-
-    .temp-pill {
-      padding: 8px 15px; border-radius: 999px;
-      background: var(--cream); color: #070907; font-size: 0.86rem; font-weight: 600; flex-shrink: 0;
-    }
+    .temp-pill { padding: 8px 15px; border-radius: 999px; background: var(--cream); color: #070907; font-size: 0.86rem; font-weight: 600; flex-shrink: 0; }
 
     /* Slide 5: 3D Gyroscope + Particle Globe */
     .core-stage {
-      position: relative; width: min(390px, 82vw); height: min(390px, 82vw);
-      margin: 6px auto 16px; display: grid; place-items: center; perspective: 900px;
+      position: relative; width: min(370px, 80vw); height: min(370px, 80vw);
+      margin: 4px auto 14px; display: grid; place-items: center; perspective: 900px;
     }
-    .core-stage #globeCanvas { position: relative; z-index: 2; width: 100%; height: 100%; cursor: grab; }
+    .core-stage #globeCanvas { position: relative; z-index: 2; width: 100%; height: 100%; cursor: grab; touch-action: none; }
     .core-stage #globeCanvas:active { cursor: grabbing; }
-    .gyro-ring {
-      position: absolute; border-radius: 50%; pointer-events: none; z-index: 1;
-      border: 1px solid rgba(216, 200, 158, 0.28);
-      box-shadow: 0 0 18px rgba(163, 189, 140, 0.14);
-    }
-    .ring-1 { width: 96%; height: 96%; border-color: rgba(163,189,140,0.42); animation: gyro1 14s linear infinite; }
-    .ring-2 { width: 82%; height: 82%; border-color: rgba(216,200,158,0.38); border-style: dashed; animation: gyro2 18s linear infinite reverse; }
-    .radar-pulse {
-      position: absolute; width: 54%; height: 54%; border-radius: 50%;
-      border: 1px solid rgba(163,189,140,0.5); animation: radarOut 3.4s ease-out infinite; pointer-events: none;
-    }
+    .gyro-ring { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; border: 1px solid rgba(216,200,158,0.28); }
+    .ring-1 { width: 96%; height: 96%; border-color: rgba(163,189,140,0.45); animation: gyro1 14s linear infinite; }
+    .ring-2 { width: 82%; height: 82%; border-color: rgba(216,200,158,0.4); border-style: dashed; animation: gyro2 18s linear infinite reverse; }
+    .radar-pulse { position: absolute; width: 54%; height: 54%; border-radius: 50%; border: 1px solid rgba(163,189,140,0.5); animation: radarOut 3.4s ease-out infinite; pointer-events: none; }
     .radar-pulse.p2 { animation-delay: 1.7s; }
     @keyframes gyro1 { from { transform: rotateX(68deg) rotateY(18deg) rotateZ(0); } to { transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg); } }
     @keyframes gyro2 { from { transform: rotateX(-55deg) rotateY(42deg) rotateZ(0); } to { transform: rotateX(-55deg) rotateY(42deg) rotateZ(360deg); } }
     @keyframes radarOut { 0% { transform: scale(0.85); opacity: 0.7; } 100% { transform: scale(1.9); opacity: 0; } }
 
-    .hero-img {
-      width: 100%; height: 220px; object-fit: cover; border-radius: 18px;
-      margin-bottom: 20px; border: 1px solid var(--border);
-      filter: saturate(0.75) contrast(1.06);
-      transition: transform 0.35s ease;
-    }
-    .shell:hover .hero-img { transform: scale(1.02); }
-
-    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 22px; }
+    .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
     @media (max-width: 680px) { .options-grid { grid-template-columns: 1fr; } }
 
     .opt-card {
-      position: relative; padding: 20px; border-radius: 18px;
-      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border);
+      position: relative; padding: 18px 20px; border-radius: 18px;
+      background: rgba(255,255,255,0.035); border: 1px solid var(--border);
       cursor: pointer; transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
       --mx: 50%; --my: 50%;
     }
-    .opt-card:hover { transform: translateY(-5px) scale(1.02); border-color: rgba(216, 200, 158, 0.52); }
-    .opt-card.selected {
-      background: rgba(163, 189, 140, 0.14); border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold), 0 16px 34px rgba(163, 189, 140, 0.18);
-    }
-    .opt-card .icon { font-size: 1.5rem; margin-bottom: 8px; display: inline-block; }
-    .opt-card h3 { font-size: 1.04rem; font-weight: 500; margin-bottom: 5px; }
-    .opt-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.48; }
+    .opt-card:hover { transform: translateY(-5px) scale(1.02); border-color: rgba(216,200,158,0.55); }
+    .opt-card.selected { background: rgba(163,189,140,0.14); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 16px 34px rgba(163,189,140,0.18); }
+    .opt-card .icon { font-size: 1.45rem; margin-bottom: 6px; display: inline-block; }
+    .opt-card h3 { font-size: 1.02rem; font-weight: 500; margin-bottom: 4px; }
+    .opt-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
 
     label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--moss); margin: 12px 0 6px; }
-    input {
-      width: 100%; padding: 12px 15px; border-radius: 12px; font-size: 0.94rem;
-      color: var(--cream); background: rgba(7, 9, 7, 0.78); border: 1px solid var(--border); outline: none;
-    }
+    input { width: 100%; padding: 12px 15px; border-radius: 12px; font-size: 0.94rem; color: var(--cream); background: rgba(7,9,7,0.78); border: 1px solid var(--border); outline: none; }
     input:focus { border-color: var(--gold); }
     input[type="file"] { border-style: dashed; cursor: pointer; }
     #preview { max-width: 100%; max-height: 170px; border-radius: 14px; margin-top: 10px; display: none; border: 1px solid var(--border); }
@@ -268,7 +216,7 @@
       font-size: 0.88rem; font-weight: 600; border: none; cursor: pointer;
       box-shadow: 0 10px 26px rgba(0,0,0,0.45); transition: transform 0.2s ease, box-shadow 0.25s ease;
     }
-    .btn-pill:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 34px rgba(216,200,158,0.22); }
+    .btn-pill:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 16px 34px rgba(216,200,158,0.24); }
     .btn-pill:active { transform: translateY(1px) scale(0.98); }
     .btn-pill.ghost { background: var(--glass); color: var(--cream); border: 1px solid var(--border); box-shadow: none; }
 
@@ -287,7 +235,6 @@
   </style>
 </head>
 <body>
-  <canvas id="ambientCanvas"></canvas>
   <div class="horizon-grid"><div class="horizon-plane"></div></div>
 
   <header>
@@ -310,18 +257,21 @@
       <div class="s-dot" onclick="goSlide(5)">6</div>
     </div>
     <div class="step-labels">
-      <span>Intro</span><span>Season</span><span>Water</span><span>Soil & GPS</span><span>3D Core</span><span>Plan</span>
+      <span>Intro</span><span>Season</span><span>Water</span><span>GPS Radar</span><span>3D Core</span><span>Plan</span>
     </div>
   </div>
 
   <main>
-    <!-- SLIDE 1: INTRO -->
+    <!-- SLIDE 1: INTERACTIVE GOLDEN SEED FIELD -->
     <section class="slide active" id="slide-0">
       <div class="shell tilt">
         <div class="eyebrow" id="s0Eye">For farmers who refuse to farm blind</div>
-        <img class="hero-img" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80" alt="Sunrise farmland" />
+        <div class="play-stage">
+          <canvas id="seedCanvas"></canvas>
+          <span class="play-hint">Touch or swipe to scatter the golden seeds</span>
+        </div>
         <h1 id="s0Title">Become the most <span class="serif-it">aware</span> grower on your land.</h1>
-        <p class="lead" id="s0Sub">Every slide responds to your touch with live weather, ripple, radar, and 3D biosphere animations — combining Open-Meteo telemetry with honest Gemini soil guidance.</p>
+        <p class="lead" id="s0Sub">Every slide has a live interactive 3D toy matching what it asks — scatter seeds, stir weather, ripple water, lock GPS radar, and spin the biosphere core.</p>
         <div class="actions">
           <span class="muted">English • తెలుగు • हिन्दी</span>
           <button class="btn-pill" id="btnStart" onclick="goSlide(1)">Begin Interactive Scan →</button>
@@ -329,27 +279,24 @@
       </div>
     </section>
 
-    <!-- SLIDE 2: SEASON (with Live Rain / Frost / Heat Canvas) -->
+    <!-- SLIDE 2: INTERACTIVE SEASON WEATHER -->
     <section class="slide" id="slide-1">
       <div class="shell tilt">
-        <div class="eyebrow">Slide 2 of 6 • Live Season Simulation</div>
+        <div class="eyebrow">Slide 2 of 6 • Live Weather Toy</div>
         <h2>Choose your <span class="serif-it">growing season.</span></h2>
-        <div class="visual-stage">
+        <div class="play-stage">
           <canvas id="seasonCanvas"></canvas>
-          <span class="visual-badge" id="seasonBadge">🌧️ Monsoon Rainfall Active</span>
+          <span class="play-hint" id="seasonBadge">Touch & drag to stir monsoon rain</span>
         </div>
         <div class="options-grid">
           <div class="opt-card selected" data-val="Kharif (Monsoon)" onclick="pickSeason(this, 'kharif')">
-            <span class="icon">🌧️</span><h3>Kharif (Monsoon)</h3>
-            <p>June–Oct rainy window. Tap to watch live rain simulation above.</p>
+            <span class="icon">🌧️</span><h3>Kharif (Monsoon)</h3><p>June–Oct rainy window. Stir falling rain streaks above.</p>
           </div>
           <div class="opt-card" data-val="Rabi (Post-monsoon)" onclick="pickSeason(this, 'rabi')">
-            <span class="icon">❄️</span><h3>Rabi (Post-monsoon)</h3>
-            <p>Nov–Mar cool & dry months with drifting morning mist.</p>
+            <span class="icon">❄️</span><h3>Rabi (Post-monsoon)</h3><p>Nov–Mar cool months. Part drifting morning mist above.</p>
           </div>
           <div class="opt-card" data-val="Zaid (Summer)" onclick="pickSeason(this, 'zaid')">
-            <span class="icon">☀️</span><h3>Zaid (Summer)</h3>
-            <p>Mar–Jun hot window with rising sunlight heat particles.</p>
+            <span class="icon">☀️</span><h3>Zaid (Summer)</h3><p>Mar–Jun hot window. Spawn rising golden heat embers.</p>
           </div>
         </div>
         <div class="actions">
@@ -359,28 +306,20 @@
       </div>
     </section>
 
-    <!-- SLIDE 3: WATER SOURCE (with Touch-Interactive Water Ripple Canvas) -->
+    <!-- SLIDE 3: INTERACTIVE WATER RIPPLE SURFACE -->
     <section class="slide" id="slide-2">
       <div class="shell tilt">
         <div class="eyebrow">Slide 3 of 6 • Touch Water Surface</div>
         <h2>Select your <span class="serif-it">water source.</span></h2>
-        <div class="visual-stage" id="waterStage">
+        <div class="play-stage">
           <canvas id="waterCanvas"></canvas>
-          <span class="visual-badge">Tap or drag inside the water surface</span>
+          <span class="play-hint">Tap or drag your finger to make ripples</span>
         </div>
         <div class="options-grid">
-          <div class="opt-card selected" data-val="Rain-fed" onclick="pickWater(this)">
-            <span class="icon">☁️</span><h3>Rain-fed</h3><p>Depends fully on natural rainfall.</p>
-          </div>
-          <div class="opt-card" data-val="Borewell" onclick="pickWater(this)">
-            <span class="icon">🛠️</span><h3>Borewell</h3><p>Controlled groundwater backup.</p>
-          </div>
-          <div class="opt-card" data-val="Canal / Tank" onclick="pickWater(this)">
-            <span class="icon">🌊</span><h3>Canal / Tank</h3><p>Seasonal bulk surface flow.</p>
-          </div>
-          <div class="opt-card" data-val="Drip / Limited" onclick="pickWater(this)">
-            <span class="icon">🎯</span><h3>Drip / Limited</h3><p>Precision drops for dry spells.</p>
-          </div>
+          <div class="opt-card selected" data-val="Rain-fed" onclick="pickWater(this)"><span class="icon">☁️</span><h3>Rain-fed</h3><p>Depends on natural rainfall.</p></div>
+          <div class="opt-card" data-val="Borewell" onclick="pickWater(this)"><span class="icon">🛠️</span><h3>Borewell</h3><p>Controlled groundwater backup.</p></div>
+          <div class="opt-card" data-val="Canal / Tank" onclick="pickWater(this)"><span class="icon">🌊</span><h3>Canal / Tank</h3><p>Seasonal bulk surface flow.</p></div>
+          <div class="opt-card" data-val="Drip / Limited" onclick="pickWater(this)"><span class="icon">🎯</span><h3>Drip / Limited</h3><p>Precision drops for dry spells.</p></div>
         </div>
         <div class="actions">
           <button class="btn-pill ghost" onclick="goSlide(1)">← Back</button>
@@ -389,17 +328,13 @@
       </div>
     </section>
 
-    <!-- SLIDE 4: SOIL & GPS (with Live Spinning Radar Sweep) -->
+    <!-- SLIDE 4: SOIL & GPS RADAR -->
     <section class="slide" id="slide-3">
       <div class="shell tilt">
         <div class="eyebrow">Slide 4 of 6 • Field Telemetry Radar</div>
         <h2>Add soil clues & <span class="serif-it">live GPS.</span></h2>
-
         <div class="radar-box">
-          <div class="radar-disc">
-            <div class="radar-sweep"></div>
-            <div class="radar-dot"></div>
-          </div>
+          <div class="radar-disc"><div class="radar-sweep"></div><div class="radar-dot"></div></div>
           <div style="flex:1;">
             <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--moss);">GPS Radar Lock</div>
             <div id="gpsPlace" style="font-size:1.05rem;font-weight:500;margin:2px 0;">Waiting for signal…</div>
@@ -407,7 +342,6 @@
           </div>
           <div class="temp-pill" id="gpsTemp">--°C</div>
         </div>
-
         <div class="options-grid" style="margin-bottom:8px;">
           <div><label for="location_name" id="lblLoc">Location / Area Name</label><input id="location_name" value="My Farm" required /></div>
           <div><label for="acres" id="lblAcres">Land Size (acres)</label><input id="acres" type="number" step="0.1" min="0.1" value="1.0" required /></div>
@@ -418,12 +352,10 @@
         <input id="soil_image" type="file" accept="image/*" capture="environment" />
         <img id="preview" alt="Soil preview" />
         <input type="hidden" id="lat" /><input type="hidden" id="lon" />
-
         <div style="display:flex;gap:12px;align-items:center;margin-top:16px;flex-wrap:wrap;">
           <button type="button" class="btn-pill ghost" id="btnGps" onclick="getGPS()">Lock Live GPS</button>
           <span id="gpsStatus" class="muted">GPS not locked yet</span>
         </div>
-
         <div class="actions">
           <button class="btn-pill ghost" onclick="goSlide(2)">← Back</button>
           <button class="btn-pill" onclick="goSlide(4)">Next: 3D AI Core →</button>
@@ -431,12 +363,12 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: 3D BIOSPHERE CORE -->
+    <!-- SLIDE 5: DRAGGABLE 3D BIOSPHERE CORE -->
     <section class="slide" id="slide-4">
       <div class="shell tilt" style="text-align:center;">
         <div class="eyebrow">Slide 5 of 6 • AI Weather & Soil Core</div>
         <h2>AgriSense understands <span class="serif-it">your next move.</span></h2>
-        <p class="lead" style="margin:0 auto 6px;">Drag the 3D biosphere core inside the orbital rings, then run the live FastAPI analysis.</p>
+        <p class="lead" style="margin:0 auto 6px;">Drag to spin the 3D biosphere core inside the orbital rings, then run the live FastAPI analysis.</p>
         <div class="core-stage">
           <div class="radar-pulse"></div>
           <div class="radar-pulse p2"></div>
@@ -471,42 +403,20 @@
 
   <script>
     const API_URL = "http://127.0.0.1:8000/analyze-soil";
-    let selectedSeason = "Kharif (Monsoon)";
-    let selectedWater = "Rain-fed";
-    let seasonMode = "kharif";
-    let lastSummary = "";
+    let selectedSeason = "Kharif (Monsoon)", selectedWater = "Rain-fed", seasonMode = "kharif", lastSummary = "";
 
     function goSlide(idx) {
       document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("active", i === idx));
       document.querySelectorAll(".s-dot").forEach((d, i) => { d.classList.toggle("active", i === idx); d.classList.toggle("done", i < idx); });
       document.getElementById("progressFill").style.width = `${(idx / 5) * 100}%`;
+      if (idx === 0) sizeSeed();
       if (idx === 1) sizeSeason();
       if (idx === 2) sizeWater();
       if (idx === 4) sizeGlobe();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function pickSeason(el, mode) {
-      el.parentElement.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
-      el.classList.add("selected");
-      selectedSeason = el.dataset.val;
-      seasonMode = mode;
-      const labels = {
-        kharif: "🌧️ Monsoon Rainfall Active",
-        rabi: "❄️ Cool Morning Mist Active",
-        zaid: "☀️ Summer Heat Shimmer Active"
-      };
-      document.getElementById("seasonBadge").textContent = labels[mode];
-    }
-
-    function pickWater(el) {
-      el.parentElement.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
-      el.classList.add("selected");
-      selectedWater = el.dataset.val;
-      addRipple(wc.clientWidth / 2, wc.clientHeight / 2);
-    }
-
-    // Specular Spotlight + 3D Tilt
+    // Specular Spotlight + 3D Card Tilt
     document.querySelectorAll(".shell, .opt-card").forEach(el => {
       el.addEventListener("pointermove", e => {
         const r = el.getBoundingClientRect();
@@ -523,73 +433,100 @@
       el.addEventListener("mouseleave", () => { el.style.transform = "perspective(1500px) rotateY(0) rotateX(0)"; });
     });
 
-    // Ambient floating gold dust
-    const ac = document.getElementById("ambientCanvas"), ax = ac.getContext("2d");
-    let aw, ah;
-    function resizeBg() { aw = ac.width = window.innerWidth; ah = ac.height = window.innerHeight; }
-    resizeBg(); window.addEventListener("resize", resizeBg);
-    const dust = Array.from({ length: 50 }, () => ({ x: Math.random() * aw, y: Math.random() * ah, r: Math.random() * 1.6 + 0.4, s: Math.random() * 0.25 + 0.08 }));
-    (function drawBg() {
-      ax.clearRect(0, 0, aw, ah);
-      dust.forEach(d => {
-        d.y -= d.s; if (d.y < 0) d.y = ah;
-        ax.fillStyle = "rgba(216, 200, 158, 0.28)";
-        ax.beginPath(); ax.arc(d.x, d.y, d.r, 0, Math.PI * 2); ax.fill();
+    // SLIDE 1: Interactive Golden Seed Particle Cloud
+    const seedC = document.getElementById("seedCanvas"), seedX = seedC.getContext("2d");
+    let seeds = [], sPtr = { x: -999, y: -999 };
+    function sizeSeed() {
+      seedC.width = seedC.clientWidth || 720; seedC.height = seedC.clientHeight || 210;
+      seeds = Array.from({ length: 95 }, () => {
+        const bx = Math.random() * seedC.width, by = Math.random() * seedC.height;
+        return { x: bx, y: by, bx, by, vx: 0, vy: 0, r: Math.random() * 2.4 + 1.1, gold: Math.random() > 0.4 };
       });
-      requestAnimationFrame(drawBg);
+    }
+    seedC.addEventListener("pointermove", e => { const r = seedC.getBoundingClientRect(); sPtr = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    seedC.addEventListener("pointerdown", e => { const r = seedC.getBoundingClientRect(); sPtr = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    seedC.addEventListener("pointerleave", () => { sPtr = { x: -999, y: -999 }; });
+    sizeSeed();
+    (function drawSeeds() {
+      if (seedC.width > 0) {
+        seedX.clearRect(0, 0, seedC.width, seedC.height);
+        seeds.forEach(p => {
+          const dx = p.x - sPtr.x, dy = p.y - sPtr.y, dist = Math.hypot(dx, dy);
+          if (dist < 85 && dist > 0) {
+            const f = (85 - dist) / 85 * 2.6;
+            p.vx += (dx / dist) * f; p.vy += (dy / dist) * f;
+          }
+          p.vx += (p.bx - p.x) * 0.04; p.vy += (p.by - p.y) * 0.04;
+          p.vx *= 0.86; p.vy *= 0.86;
+          p.x += p.vx; p.y += p.vy;
+          seedX.fillStyle = p.gold ? "rgba(216,200,158,0.85)" : "rgba(163,189,140,0.8)";
+          seedX.beginPath(); seedX.arc(p.x, p.y, p.r, 0, Math.PI * 2); seedX.fill();
+        });
+      }
+      requestAnimationFrame(drawSeeds);
     })();
 
-    // SLIDE 2: Season Live Particle Canvas (Rain / Mist / Heat)
+    // SLIDE 2: Interactive Weather Toy (Rain / Mist / Heat)
     const sc = document.getElementById("seasonCanvas"), sx = sc.getContext("2d");
-    let sDrops = Array.from({ length: 70 }, () => ({ x: Math.random() * 900, y: Math.random() * 200, v: Math.random() * 4 + 3, r: Math.random() * 2.5 + 1 }));
-    function sizeSeason() { sc.width = sc.clientWidth || 700; sc.height = sc.clientHeight || 170; }
+    let wPtr = { x: -999, y: -999 };
+    let sDrops = Array.from({ length: 80 }, () => ({ x: Math.random() * 900, y: Math.random() * 210, v: Math.random() * 4 + 3, r: Math.random() * 2.6 + 1 }));
+    function sizeSeason() { sc.width = sc.clientWidth || 720; sc.height = sc.clientHeight || 210; }
+    sc.addEventListener("pointermove", e => { const r = sc.getBoundingClientRect(); wPtr = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    sc.addEventListener("pointerleave", () => { wPtr = { x: -999, y: -999 }; });
+    function pickSeason(el, mode) {
+      el.parentElement.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected"); selectedSeason = el.dataset.val; seasonMode = mode;
+      const lbls = { kharif: "Touch & drag to stir monsoon rain", rabi: "Touch & drag to part morning mist", zaid: "Touch & drag to scatter heat embers" };
+      document.getElementById("seasonBadge").textContent = lbls[mode];
+    }
     (function drawSeason() {
       if (sc.width > 0) {
         sx.clearRect(0, 0, sc.width, sc.height);
-        if (seasonMode === "kharif") {
-          sx.strokeStyle = "rgba(163, 189, 140, 0.55)"; sx.lineWidth = 1.4;
-          sDrops.forEach(d => {
+        sDrops.forEach(d => {
+          const dx = d.x - wPtr.x, dy = d.y - wPtr.y, dist = Math.hypot(dx, dy);
+          if (dist < 75 && dist > 0) { d.x += (dx / dist) * 5; d.y += (dy / dist) * 3; }
+          if (seasonMode === "kharif") {
             d.y += d.v * 1.6; d.x -= d.v * 0.35;
             if (d.y > sc.height) { d.y = -10; d.x = Math.random() * (sc.width + 60); }
-            sx.beginPath(); sx.moveTo(d.x, d.y); sx.lineTo(d.x - 4, d.y + 14); sx.stroke();
-          });
-        } else if (seasonMode === "rabi") {
-          sDrops.forEach(d => {
-            d.x += 0.35; d.y += 0.25;
+            sx.strokeStyle = "rgba(163,189,140,0.6)"; sx.lineWidth = 1.5;
+            sx.beginPath(); sx.moveTo(d.x, d.y); sx.lineTo(d.x - 4, d.y + 15); sx.stroke();
+          } else if (seasonMode === "rabi") {
+            d.x += 0.4; d.y += 0.25;
             if (d.x > sc.width) d.x = 0; if (d.y > sc.height) d.y = 0;
-            sx.fillStyle = "rgba(242, 240, 230, 0.32)";
-            sx.beginPath(); sx.arc(d.x, d.y, d.r * 1.3, 0, Math.PI * 2); sx.fill();
-          });
-        } else {
-          sDrops.forEach(d => {
-            d.y -= d.v * 0.45; if (d.y < -10) { d.y = sc.height + 10; d.x = Math.random() * sc.width; }
-            sx.fillStyle = "rgba(216, 200, 158, 0.42)";
-            sx.beginPath(); sx.arc(d.x, d.y, d.r * 1.1, 0, Math.PI * 2); sx.fill();
-          });
-        }
+            sx.fillStyle = "rgba(242,240,230,0.34)";
+            sx.beginPath(); sx.arc(d.x, d.y, d.r * 1.4, 0, Math.PI * 2); sx.fill();
+          } else {
+            d.y -= d.v * 0.5; if (d.y < -10) { d.y = sc.height + 10; d.x = Math.random() * sc.width; }
+            sx.fillStyle = "rgba(216,200,158,0.5)";
+            sx.beginPath(); sx.arc(d.x, d.y, d.r * 1.15, 0, Math.PI * 2); sx.fill();
+          }
+        });
       }
       requestAnimationFrame(drawSeason);
     })();
 
-    // SLIDE 3: Interactive Touch Water Ripple Canvas
+    // SLIDE 3: Interactive Touch Water Ripple Surface
     const wc = document.getElementById("waterCanvas"), wx = wc.getContext("2d");
     let ripples = [];
-    function sizeWater() { wc.width = wc.clientWidth || 700; wc.height = wc.clientHeight || 170; }
-    function addRipple(x, y) { ripples.push({ x, y, r: 4, a: 0.9 }); }
+    function sizeWater() { wc.width = wc.clientWidth || 720; wc.height = wc.clientHeight || 210; }
+    function addRipple(x, y) { ripples.push({ x, y, r: 4, a: 0.95 }); }
     wc.addEventListener("pointerdown", e => { const r = wc.getBoundingClientRect(); addRipple(e.clientX - r.left, e.clientY - r.top); });
     wc.addEventListener("pointermove", e => {
-      if (e.buttons === 1 || e.pointerType === "touch") {
-        const r = wc.getBoundingClientRect(); if (Math.random() < 0.35) addRipple(e.clientX - r.left, e.clientY - r.top);
-      }
+      if (e.buttons === 1 || e.pointerType === "touch") { const r = wc.getBoundingClientRect(); if (Math.random() < 0.4) addRipple(e.clientX - r.left, e.clientY - r.top); }
     });
+    function pickWater(el) {
+      el.parentElement.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected"); selectedWater = el.dataset.val;
+      addRipple(wc.width / 2, wc.height / 2);
+    }
     (function drawWater() {
       if (wc.width > 0) {
         wx.clearRect(0, 0, wc.width, wc.height);
-        if (Math.random() < 0.025) addRipple(Math.random() * wc.width, Math.random() * wc.height);
+        if (Math.random() < 0.028) addRipple(Math.random() * wc.width, Math.random() * wc.height);
         ripples.forEach((rp, i) => {
-          rp.r += 2.1; rp.a -= 0.015;
+          rp.r += 2.3; rp.a -= 0.014;
           if (rp.a <= 0) { ripples.splice(i, 1); return; }
-          wx.strokeStyle = `rgba(163, 189, 140, ${rp.a})`; wx.lineWidth = 1.6;
+          wx.strokeStyle = `rgba(163,189,140,${rp.a})`; wx.lineWidth = 1.6;
           wx.beginPath(); wx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); wx.stroke();
         });
       }
@@ -599,10 +536,7 @@
     // SLIDE 5: Draggable 3D Particle Biosphere Globe
     const gc = document.getElementById("globeCanvas"), gx = gc.getContext("2d");
     const DPR = window.devicePixelRatio || 1;
-    function sizeGlobe() {
-      const s = gc.clientWidth || 360;
-      gc.width = s * DPR; gc.height = s * DPR; gx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
+    function sizeGlobe() { const s = gc.clientWidth || 350; gc.width = s * DPR; gc.height = s * DPR; gx.setTransform(DPR, 0, 0, DPR, 0, 0); }
     const gPts = Array.from({ length: 380 }, (_, i) => {
       const y = 1 - (i / 379) * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963;
       return { x: Math.cos(t) * r, y, z: Math.sin(t) * r, s: Math.random() * 2 + 0.8, c: Math.random() > 0.35 ? "163,189,140" : "216,200,158" };
@@ -610,11 +544,9 @@
     let rY = 0, rX = 0.22, tRX = 0.22, gDrag = false, lx = 0, ly = 0;
     gc.addEventListener("pointerdown", e => { gDrag = true; lx = e.clientX; ly = e.clientY; });
     window.addEventListener("pointerup", () => gDrag = false);
-    window.addEventListener("pointermove", e => {
-      if (gDrag) { rY += (e.clientX - lx) * 0.007; tRX += (e.clientY - ly) * 0.007; lx = e.clientX; ly = e.clientY; }
-    });
+    window.addEventListener("pointermove", e => { if (gDrag) { rY += (e.clientX - lx) * 0.007; tRX += (e.clientY - ly) * 0.007; lx = e.clientX; ly = e.clientY; } });
     (function drawGlobe() {
-      const w = gc.clientWidth || 360, h = gc.clientHeight || 360, cx = w / 2, cy = h / 2, R = w * 0.35;
+      const w = gc.clientWidth || 350, h = gc.clientHeight || 350, cx = w / 2, cy = h / 2, R = w * 0.35;
       if (w > 0) {
         gx.clearRect(0, 0, w, h);
         if (!gDrag) rY += 0.004;
@@ -624,7 +556,7 @@
           let x = p.x * cY - p.z * sY, z = p.x * sY + p.z * cY;
           let y = p.y * cX - z * sX; z = p.y * sX + z * cX;
           const d = (z + 1.4) / 2.4;
-          gx.fillStyle = `rgba(${p.c}, ${0.15 + d * 0.85})`;
+          gx.fillStyle = `rgba(${p.c},${0.15 + d * 0.85})`;
           gx.beginPath(); gx.arc(cx + x * R, cy + y * R, p.s * (0.6 + d * 0.8), 0, Math.PI * 2); gx.fill();
         });
       }
@@ -633,9 +565,9 @@
 
     // Multi-language UI (English, Telugu, Hindi)
     const I18N = {
-      en: { s0Eye: "For farmers who refuse to farm blind", s0Title: "Become the most <span class='serif-it'>aware</span> grower on your land.", s0Sub: "Every slide responds to your touch with live weather, ripple, radar, and 3D biosphere animations.", btnStart: "Begin Interactive Scan →", lblLoc: "Location / Area Name", lblAcres: "Land Size (acres)", lblSoil: "Simple Soil Clues (color, stickiness, drainage)", lblPhoto: "Optional Soil Photo (daylight surface shot)", btnGps: "Lock Live GPS", btnAnalyze: "Generate My Field Plan →" },
-      te: { s0Eye: "తెలివైన వ్యవసాయం కోరుకునే రైతుల కోసం", s0Title: "మీ భూమిపై అత్యంత <span class='serif-it'>అవగాహన</span> గల రైతుగా మారండి.", s0Sub: "ప్రతి స్లైడ్ మీ స్పర్శకు ప్రతిస్పందిస్తూ లైవ్ వాతావరణం, నీటి అలలు, రాడార్ & 3D యానిమేషన్‌లను చూపుతుంది.", btnStart: "ప్రారంభించండి →", lblLoc: "ప్రాంతం / గ్రామం పేరు", lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)", lblSoil: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)", lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)", btnGps: "లైవ్ GPS లాక్ చేయండి", btnAnalyze: "పంట ప్రణాళిక రూపొందించండి →" },
-      hi: { s0Eye: "समझदारी से खेती करने वाले किसानों के लिए", s0Title: "अपनी ज़मीन के सबसे <span class='serif-it'>जागरूक</span> किसान बनें।", s0Sub: "हर स्लाइड आपके टच पर लाइव मौसम, पानी की लहरें, राडार और 3D बायोस्फीयर एनिमेशन दिखाती है।", btnStart: "स्कैन शुरू करें →", lblLoc: "स्थान / क्षेत्र का नाम", lblAcres: "खेत का आकार (एकड़)", lblSoil: "मिट्टी के संकेत (रंग, नमी, जल निकासी)", lblPhoto: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)", btnGps: "लाइव GPS लॉक करें", btnAnalyze: "खेत की योजना बनाएं →" }
+      en: { s0Eye: "For farmers who refuse to farm blind", s0Title: "Become the most <span class='serif-it'>aware</span> grower on your land.", s0Sub: "Every slide has a live interactive 3D toy matching what it asks — scatter seeds, stir weather, ripple water, lock GPS radar, and spin the biosphere core.", btnStart: "Begin Interactive Scan →", lblLoc: "Location / Area Name", lblAcres: "Land Size (acres)", lblSoil: "Simple Soil Clues (color, stickiness, drainage)", lblPhoto: "Optional Soil Photo (daylight surface shot)", btnGps: "Lock Live GPS", btnAnalyze: "Generate My Field Plan →" },
+      te: { s0Eye: "తెలివైన వ్యవసాయం కోరుకునే రైతుల కోసం", s0Title: "మీ భూమిపై అత్యంత <span class='serif-it'>అవగాహన</span> గల రైతుగా మారండి.", s0Sub: "ప్రతి స్లైడ్‌లో మీ స్పర్శకు స్పందించే లైవ్ 3D యానిమేషన్ ఉంటుంది — విత్తనాలను కదపండి, వాతావరణాన్ని చూడండి, నీటి అలలు చేయండి.", btnStart: "ప్రారంభించండి →", lblLoc: "ప్రాంతం / గ్రామం పేరు", lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)", lblSoil: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)", lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)", btnGps: "లైవ్ GPS లాక్ చేయండి", btnAnalyze: "పంట ప్రణాళిక రూపొందించండి →" },
+      hi: { s0Eye: "समझदारी से खेती करने वाले किसानों के लिए", s0Title: "अपनी ज़मीन के सबसे <span class='serif-it'>जागरूक</span> किसान बनें।", s0Sub: "हर स्लाइड में आपके टच से चलने वाला लाइव 3D एनिमेशन है — सुनहरे बीज बिखेरें, मौसम चलाएं, पानी की लहरें बनाएं और GPS राडार लॉक करें।", btnStart: "स्कैन शुरू करें →", lblLoc: "स्थान / क्षेत्र का नाम", lblAcres: "खेत का आकार (एकड़)", lblSoil: "मिट्टी के संकेत (रंग, नमी, जल निकासी)", lblPhoto: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)", btnGps: "लाइव GPS लॉक करें", btnAnalyze: "खेत की योजना बनाएं →" }
     };
     function applyLang() {
       const t = I18N[document.getElementById("language").value] || I18N.en;
