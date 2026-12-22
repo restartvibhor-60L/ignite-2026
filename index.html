@@ -692,26 +692,68 @@
       const locInput = document.getElementById("location_name");
       if (!navigator.geolocation) { st.textContent = "Geolocation not supported."; return; }
       st.textContent = "Locking GPS..."; placeEl.textContent = "Scanning coordinates…";
+
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           const lat = pos.coords.latitude.toFixed(5), lon = pos.coords.longitude.toFixed(5);
-          document.getElementById("lat").value = lat; document.getElementById("lon").value = lon;
-          coordsEl.textContent = `${lat}, ${lon}`; st.textContent = `Locked (${lat}, ${lon})`;
+          document.getElementById("lat").value = lat;
+          document.getElementById("lon").value = lon;
+          coordsEl.textContent = `${lat}, ${lon}`;
+          st.textContent = `Locked (${lat}, ${lon})`;
           document.getElementById("hudGps").textContent = "Locked";
           const lang = document.getElementById("language").value || "en";
+
+          // 1. Primary: BigDataCloud (fast, CORS-friendly, no API key needed)
+          let name = "";
           try {
-            const geo = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`)).json();
-            const a = geo.address || {};
-            const parts = [a.suburb || a.neighbourhood || a.village || a.town || a.hamlet, a.city || a.county || a.state_district, a.state].filter(Boolean);
-            const name = parts.length ? parts.join(", ") : (geo.display_name || `${lat}, ${lon}`);
-            locInput.value = name; placeEl.textContent = name;
-          } catch { placeEl.textContent = `${lat}, ${lon}`; }
+            const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${lang}`;
+            const bdc = await (await fetch(bdcUrl)).json();
+            const parts = [
+              bdc.locality,
+              bdc.city !== bdc.locality ? bdc.city : "",
+              bdc.principalSubdivision
+            ].filter(Boolean);
+            name = parts.join(", ");
+          } catch (e) {
+            console.warn("BigDataCloud failed:", e);
+          }
+
+          // 2. Fallback: OpenStreetMap Nominatim
+          if (!name) {
+            try {
+              const nomUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`;
+              const geo = await (await fetch(nomUrl)).json();
+              const a = geo.address || {};
+              const parts = [
+                a.suburb || a.neighbourhood || a.village || a.town || a.hamlet || a.county,
+                a.city || a.state_district || a.municipality,
+                a.state
+              ].filter(Boolean);
+              name = parts.length ? parts.join(", ") : (geo.display_name || "");
+            } catch (e) {
+              console.warn("Nominatim fallback failed:", e);
+            }
+          }
+
+          if (name) {
+            locInput.value = name;
+            placeEl.textContent = name;
+          } else {
+            placeEl.textContent = `Location locked (${lat}, ${lon})`;
+          }
+
+          // 3. Live weather temperature + humidity
           try {
             const cur = (await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m`)).json()).current || {};
             tempEl.textContent = `${cur.temperature_2m ?? "--"}°C • ${cur.relative_humidity_2m ?? "--"}% RH`;
-          } catch { tempEl.textContent = "Offline"; }
+          } catch {
+            tempEl.textContent = "Offline";
+          }
         },
-        () => { st.textContent = "GPS denied — type area manually."; placeEl.textContent = "Manual entry mode"; },
+        (err) => {
+          st.textContent = "GPS denied — type area manually.";
+          placeEl.textContent = "Manual entry mode";
+        },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     }
