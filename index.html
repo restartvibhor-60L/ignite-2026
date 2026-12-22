@@ -5,77 +5,380 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AgriSense — AI Farming Guide</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1f6f43" />
+  <meta name="theme-color" content="#0b1f15" />
   <style>
     :root {
-      --bg: #f4f7f2;
-      --card: #ffffff;
-      --green: #1f6f43;
-      --green-dark: #154d2e;
-      --accent: #e9f5ec;
-      --warn: #fff4e5;
-      --warn-text: #8a4b00;
-      --danger: #fdecec;
-      --danger-text: #8c1d18;
-      --text: #1b241e;
-      --muted: #5a6a5f;
-      --border: #dce5dc;
+      --bg-dark: #06110b;
+      --bg-mid: #0c2116;
+      --glass: rgba(16, 38, 26, 0.72);
+      --glass-border: rgba(94, 234, 155, 0.2);
+      --emerald: #22c55e;
+      --emerald-bright: #4ade80;
+      --emerald-dark: #15803d;
+      --emerald-deep: #0f5228;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --text: #ecfdf5;
+      --muted: #9ab5a5;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(34, 197, 94, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.16), transparent 40%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-mid) 55%, #050c08);
+      background-attachment: fixed;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+
+    /* Ambient floating grid */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(74, 222, 128, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 222, 128, 0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     header {
-      background: linear-gradient(135deg, var(--green-dark), var(--green));
-      color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 17, 11, 0.78);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
-    header h1 { margin: 0; font-size: 1.35rem; }
-    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
-    main { max-width: 780px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-3d {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      background: linear-gradient(145deg, #22c55e, #0f5228);
+      box-shadow: 0 6px 0 #0a361b, 0 12px 24px rgba(34, 197, 94, 0.35), inset 0 1px 1px rgba(255,255,255,0.45);
+      transform: perspective(400px) rotateX(8deg);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, #86efac);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+
+    select#language {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(12, 33, 22, 0.9);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 26px auto;
+      padding: 0 16px;
+      display: grid;
+      gap: 22px;
+      perspective: 1200px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 12px 8px 4px;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--emerald-bright);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.18);
+      margin-bottom: 10px;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 10px var(--emerald-bright);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .hero p {
+      margin: 8px auto 0;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    /* 3D Glass Card */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--green-dark); }
-    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
+    .card:hover {
+      border-color: rgba(74, 222, 128, 0.45);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(34, 197, 94, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.12rem;
+      color: var(--emerald-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #bbf7d0;
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      font-size: 0.95rem; background: #fff;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(94, 234, 155, 0.22);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #fff;
+      background: rgba(5, 14, 9, 0.8);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-    button {
-      background: var(--green); color: #fff; border: none; border-radius: 10px;
-      padding: 12px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--emerald-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.45);
     }
-    button:hover { background: var(--green-dark); }
-    button.secondary { background: var(--accent); color: var(--green-dark); border: 1px solid var(--border); }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    input[type="file"] {
+      padding: 10px;
+      border-style: dashed;
+      cursor: pointer;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-tile {
+      background: rgba(5, 14, 9, 0.68);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: transform 0.18s ease;
+    }
+    .metric-tile:hover { transform: translateY(-4px) scale(1.03); }
+    .metric-val { font-size: 1.28rem; font-weight: 800; color: #fff; }
+    .metric-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+
+    /* Tactile 3D Buttons */
+    .btn-3d {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: #03150a;
+      background: linear-gradient(180deg, #4ade80, #22c55e);
+      box-shadow:
+        0 6px 0 var(--emerald-deep),
+        0 14px 26px rgba(34, 197, 94, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 8px 0 var(--emerald-deep),
+        0 18px 32px rgba(34, 197, 94, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .btn-3d:active {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 var(--emerald-deep),
+        0 4px 10px rgba(34, 197, 94, 0.25);
+    }
+    .btn-3d:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: translateY(2px);
+    }
+
+    .btn-3d.secondary {
+      color: #dcfce7;
+      background: linear-gradient(180deg, #1b3f2b, #102a1c);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      box-shadow:
+        0 5px 0 #07160e,
+        0 10px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .btn-3d.secondary:hover {
+      box-shadow:
+        0 7px 0 #07160e,
+        0 14px 26px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-3d.secondary:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #07160e;
+    }
+
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
     }
-    .safe { background: var(--accent); color: var(--green-dark); }
-    .caution { background: var(--warn); color: var(--warn-text); }
-    .wait, .unknown { background: var(--danger); color: var(--danger-text); }
+    .safe { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid #22c55e; }
+    .caution { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid #f59e0b; }
+    .wait, .unknown { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
+
     .note {
-      background: var(--warn); color: var(--warn-text); border-left: 4px solid #d97706;
-      padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-left: 4px solid #f59e0b;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      line-height: 1.45;
     }
+
     .step {
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-      margin-bottom: 8px; background: #fafcfa;
+      padding: 13px 15px;
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: rgba(5, 14, 9, 0.58);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+      transition: transform 0.18s ease, border-color 0.2s ease;
     }
+    .step:hover {
+      transform: translateX(6px);
+      border-color: rgba(74, 222, 128, 0.5);
+    }
+
     .muted { color: var(--muted); font-size: 0.82rem; }
-    #preview { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 8px; display: none; }
-    #results { display: none; }
+    #preview {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 14px;
+      margin-top: 10px;
+      display: none;
+      border: 2px solid var(--glass-border);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+    }
+    #results { display: none; animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(22px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .spinner {
+      width: 16px; height: 16px; border: 2.5px solid rgba(3,21,10,0.3);
+      border-top-color: #03150a; border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>AgriSense</h1>
-      <p>Personal AI Farming Guide • 4 bit builders</p>
+    <div class="brand">
+      <div class="logo-3d">🌱</div>
+      <div>
+        <h1>AgriSense</h1>
+        <p>Personal AI Farming Guide • IGNITE 2026</p>
+      </div>
     </div>
-    <select id="language" style="width:auto; padding:6px 10px;">
+    <select id="language" onchange="applyLanguage()">
       <option value="en">English</option>
       <option value="te">తెలుగు</option>
       <option value="hi">हिन्दी</option>
@@ -83,16 +386,22 @@
   </header>
 
   <main>
-    <div class="card">
-      <h2>1. Field Details & Soil Photo</h2>
+    <div class="hero">
+      <div class="hero-pill"><span class="pulse-dot"></span> Live Open-Meteo + Gemini Vision</div>
+      <h2 id="heroTitle">Smart Soil & Spray-Window Assistant</h2>
+      <p id="heroSub">Upload a surface soil photo, lock your GPS, and get an honest, weather-aware farming plan—without fake lab numbers.</p>
+    </div>
+
+    <div class="card tilt-card">
+      <h2 id="sec1">📍 1. Field Details & Soil Photo</h2>
       <form id="farmForm">
         <div class="grid-2">
           <div>
-            <label for="location_name">Location / Village</label>
+            <label for="location_name" id="lblLoc">Location / Village</label>
             <input id="location_name" value="My Farm" required />
           </div>
           <div>
-            <label for="season">Season</label>
+            <label for="season" id="lblSeason">Season</label>
             <select id="season">
               <option>Kharif (Monsoon)</option>
               <option>Rabi (Post-monsoon)</option>
@@ -103,11 +412,11 @@
 
         <div class="grid-2">
           <div>
-            <label for="acres">Land Size (acres)</label>
+            <label for="acres" id="lblAcres">Land Size (acres)</label>
             <input id="acres" type="number" step="0.1" min="0.1" value="1.0" required />
           </div>
           <div>
-            <label for="water_source">Water Source</label>
+            <label for="water_source" id="lblWater">Water Source</label>
             <select id="water_source">
               <option>Rain-fed</option>
               <option>Borewell</option>
@@ -117,10 +426,10 @@
           </div>
         </div>
 
-        <label for="soil_clues">Simple Soil Clues (color, stickiness, drainage)</label>
+        <label for="soil_clues" id="lblClues">Simple Soil Clues (color, stickiness, drainage)</label>
         <input id="soil_clues" placeholder="e.g., red loamy, drains quickly after rain" />
 
-        <label for="soil_image">Soil Photo (optional — surface clues only)</label>
+        <label for="soil_image" id="lblPhoto">Soil Photo (optional — surface clues only)</label>
         <input id="soil_image" type="file" accept="image/*" capture="environment" />
         <img id="preview" alt="Soil preview" />
 
@@ -128,28 +437,30 @@
         <input type="hidden" id="lon" />
 
         <div class="row">
-          <button type="button" class="secondary" onclick="getGPS()">Use My GPS</button>
+          <button type="button" class="btn-3d secondary" onclick="getGPS()">📡 <span id="btnGps">Use My GPS</span></button>
           <span id="gpsStatus" class="muted">GPS not set yet</span>
         </div>
 
         <div class="row">
-          <button type="submit" id="submitBtn">Analyze Field & Build Plan</button>
+          <button type="submit" class="btn-3d" id="submitBtn" style="width:100%;">
+            🚀 <span id="btnAnalyze">Analyze Field & Build Plan</span>
+          </button>
         </div>
       </form>
     </div>
 
     <div id="results">
-      <div class="card">
-        <h2>2. Live Weather & Spray-Window Guard</h2>
+      <div class="card tilt-card">
+        <h2 id="sec2">🌦️ 2. Live Weather & Spray-Window Guard</h2>
         <div id="weatherBox"></div>
       </div>
 
-      <div class="card">
-        <h2>3. Estimated Soil Profile & Crop Plan</h2>
+      <div class="card tilt-card" style="margin-top:20px;">
+        <h2 id="sec3">🌾 3. Estimated Soil Profile & Crop Plan</h2>
         <div id="analysisBox"></div>
         <div class="row">
-          <button type="button" class="secondary" onclick="readAloud()">Read Aloud</button>
-          <button type="button" class="secondary" onclick="shareWhatsApp()">Share on WhatsApp</button>
+          <button type="button" class="btn-3d secondary" onclick="readAloud()">🔊 Read Aloud</button>
+          <button type="button" class="btn-3d secondary" onclick="shareWhatsApp()">💬 Share on WhatsApp</button>
         </div>
       </div>
     </div>
@@ -158,6 +469,58 @@
   <script>
     const API_URL = "http://127.0.0.1:8000/analyze-soil";
     let lastSummary = "";
+
+    const i18n = {
+      en: {
+        heroTitle: "Smart Soil & Spray-Window Assistant",
+        heroSub: "Upload a surface soil photo, lock your GPS, and get an honest, weather-aware farming plan—without fake lab numbers.",
+        sec1: "📍 1. Field Details & Soil Photo",
+        lblLoc: "Location / Village", lblSeason: "Season", lblAcres: "Land Size (acres)",
+        lblWater: "Water Source", lblClues: "Simple Soil Clues (color, stickiness, drainage)",
+        lblPhoto: "Soil Photo (optional — surface clues only)",
+        btnGps: "Use My GPS", btnAnalyze: "Analyze Field & Build Plan"
+      },
+      hi: {
+        heroTitle: "स्मार्ट मिट्टी और स्प्रे-विंडो सहायक",
+        heroSub: "मिट्टी की फोटो अपलोड करें, GPS लॉक करें और बिना नकली लैब नंबर के मौसम-आधारित खेती योजना पाएं।",
+        sec1: "📍 1. खेत का विवरण और मिट्टी की फोटो",
+        lblLoc: "स्थान / गांव", lblSeason: "मौसम (सीज़न)", lblAcres: "खेत का आकार (एकड़)",
+        lblWater: "पानी का स्रोत", lblClues: "मिट्टी के संकेत (रंग, चिपचिपापन, जल निकासी)",
+        lblPhoto: "मिट्टी की फोटो (वैकल्पिक — केवल ऊपरी सतह के संकेत)",
+        btnGps: "मेरा GPS उपयोग करें", btnAnalyze: "खेत का विश्लेषण और योजना बनाएं"
+      },
+      te: {
+        heroTitle: "స్మార్ట్ మట్టి & స్ప్రే-విండో సహాయకుడు",
+        heroSub: "మట్టి ఫోటో అప్‌లోడ్ చేయండి, GPS లాక్ చేయండి మరియు వాతావరణ ఆధారిత వ్యవసాయ ప్రణాళిక పొందండి.",
+        sec1: "📍 1. పొలం వివరాలు & మట్టి ఫోటో",
+        lblLoc: "ప్రాంతం / గ్రామం", lblSeason: "సీజన్", lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)",
+        lblWater: "నీటి వనరు", lblClues: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)",
+        lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పై ఉపరితలం మాత్రమే)",
+        btnGps: "నా GPS వాడండి", btnAnalyze: "పొలాన్ని విశ్లేషించి ప్రణాళిక రూపొందించండి"
+      }
+    };
+
+    function applyLanguage() {
+      const lang = document.getElementById("language").value;
+      const t = i18n[lang] || i18n.en;
+      Object.keys(t).forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.textContent = t[k];
+      });
+    }
+
+    // Subtle 3D tilt effect on desktop cards
+    document.querySelectorAll(".tilt-card").forEach(card => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateY(${x * 5}deg) rotateX(${-y * 4}deg) translateZ(6px)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateY(0deg) rotateX(0deg) translateZ(0px)";
+      });
+    });
 
     document.getElementById("soil_image").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -176,12 +539,12 @@
         status.textContent = "Geolocation not supported in this browser.";
         return;
       }
-      status.textContent = "Fetching GPS...";
+      status.textContent = "Locking GPS...";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           document.getElementById("lat").value = pos.coords.latitude.toFixed(4);
           document.getElementById("lon").value = pos.coords.longitude.toFixed(4);
-          status.textContent = `GPS locked: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          status.textContent = `Locked: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
         },
         () => { status.textContent = "GPS denied — weather will show as missing."; }
       );
@@ -191,7 +554,7 @@
       e.preventDefault();
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
-      btn.textContent = "Analyzing...";
+      btn.innerHTML = `<span class="spinner"></span> Analyzing Field...`;
 
       const fd = new FormData();
       fd.append("location_name", document.getElementById("location_name").value);
@@ -212,11 +575,13 @@
         const res = await fetch(API_URL, { method: "POST", body: fd });
         const data = await res.json();
         renderResults(data);
+        document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
         alert("Could not reach backend at http://127.0.0.1:8000. Make sure uvicorn is running.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Analyze Field & Build Plan";
+        const lang = document.getElementById("language").value;
+        btn.innerHTML = `🚀 <span id="btnAnalyze">${(i18n[lang] || i18n.en).btnAnalyze}</span>`;
       }
     });
 
@@ -227,12 +592,14 @@
 
       const badgeClass = (w.spray_status || "unknown").toLowerCase();
       document.getElementById("weatherBox").innerHTML = `
-        <span class="badge ${badgeClass}">SPRAY: ${w.spray_status}</span>
-        <p style="margin:8px 0 4px;"><strong>${w.spray_message}</strong></p>
-        <p class="muted">
-          Temp: ${w.temperature_c ?? "—"}°C • Humidity: ${w.humidity_pct ?? "—"}% •
-          Rain: ${w.rain_mm ?? "—"} mm • Wind: ${w.wind_kmh ?? "—"} km/h
-        </p>
+        <span class="badge ${badgeClass}">SPRAY WINDOW: ${w.spray_status}</span>
+        <p style="margin:12px 0 6px; font-size:1.02rem;"><strong>${w.spray_message}</strong></p>
+        <div class="metrics-grid">
+          <div class="metric-tile"><div class="metric-val">${w.temperature_c ?? "—"}°C</div><div class="metric-lbl">Temp</div></div>
+          <div class="metric-tile"><div class="metric-val">${w.humidity_pct ?? "—"}%</div><div class="metric-lbl">Humidity</div></div>
+          <div class="metric-tile"><div class="metric-val">${w.rain_mm ?? "—"} mm</div><div class="metric-lbl">Rain</div></div>
+          <div class="metric-tile"><div class="metric-val">${w.wind_kmh ?? "—"} km/h</div><div class="metric-lbl">Wind</div></div>
+        </div>
         <p class="muted">Source: ${w.source} • Updated: ${w.updated_at}</p>
       `;
 
@@ -246,13 +613,13 @@
       document.getElementById("analysisBox").innerHTML = `
         <p><strong>Estimated Soil Profile:</strong> ${a.estimated_soil_profile}</p>
         <p class="muted">Visible clues: ${a.visible_clues_only}</p>
-        <div class="note">${a.confidence_label}. ${a.input_and_nutrient_guidance}</div>
-        <p style="margin-top:12px;"><strong>Yield Outlook (Range):</strong> ${a.yield_outlook_range}</p>
-        <h3 style="margin:14px 0 6px; font-size:0.98rem;">Suggested Crop Options</h3>
+        <div class="note">⚠️ ${a.confidence_label}. ${a.input_and_nutrient_guidance}</div>
+        <p style="margin-top:14px;"><strong>Yield Outlook (Range):</strong> ${a.yield_outlook_range}</p>
+        <h3 style="margin:16px 0 8px; font-size:0.96rem; color:#bbf7d0;">Suggested Crop Options</h3>
         ${cropsHtml}
-        <h3 style="margin:14px 0 6px; font-size:0.98rem;">4-Stage Farming Coach</h3>
+        <h3 style="margin:16px 0 8px; font-size:0.96rem; color:#bbf7d0;">4-Stage Farming Coach</h3>
         ${coachHtml}
-        <p class="muted">Source: ${a.source_note} • Updated: ${a.updated_at}</p>
+        <p class="muted" style="margin-top:12px;">Source: ${a.source_note} • Updated: ${a.updated_at}</p>
       `;
 
       lastSummary = `AgriSense Plan (${w.location}): Spray ${w.spray_status}. ${w.spray_message} ` +
