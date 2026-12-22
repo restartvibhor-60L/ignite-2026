@@ -700,17 +700,41 @@
       else { img.style.display = "none"; }
     });
 
-    function getGPS() {
+    async function getGPS() {
       const st = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) { st.textContent = "Geolocation not supported."; return; }
+      const locInput = document.getElementById("location_name");
+      if (!navigator.geolocation) {
+        st.textContent = "Geolocation not supported.";
+        return;
+      }
       st.textContent = "Locking GPS...";
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          document.getElementById("lat").value = pos.coords.latitude.toFixed(4);
-          document.getElementById("lon").value = pos.coords.longitude.toFixed(4);
-          st.textContent = `✅ Locked: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          document.getElementById("lat").value = lat;
+          document.getElementById("lon").value = lon;
+          st.textContent = `Locked (${lat}, ${lon}) — finding area name...`;
+          try {
+            const lang = document.getElementById("language").value || "en";
+            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`;
+            const res = await fetch(url);
+            const geo = await res.json();
+            const a = geo.address || {};
+            const parts = [
+              a.suburb || a.neighbourhood || a.village || a.town || a.hamlet,
+              a.city || a.county || a.state_district,
+              a.state
+            ].filter(Boolean);
+            const placeName = parts.length ? parts.join(", ") : (geo.display_name || `${lat}, ${lon}`);
+            locInput.value = placeName;
+            st.textContent = `📍 ${placeName} (${lat}, ${lon})`;
+          } catch (err) {
+            st.textContent = `✅ Locked: ${lat}, ${lon} (area name unavailable offline)`;
+          }
         },
-        () => { st.textContent = "GPS denied — weather will show as missing."; }
+        () => { st.textContent = "GPS denied — please type your village/area name manually."; },
+        { enableHighAccuracy: true, timeout: 10000 }
       );
     }
 
@@ -777,14 +801,60 @@
       if (!lastSummary) return;
       window.open(`https://wa.me/?text=${encodeURIComponent(lastSummary)}`, "_blank");
     }
+    const I18N = {
+      en: {
+        p0Title: "Welcome to <span class='grad-1'>AgriSense</span> — Next-Gen Smart Farming.",
+        stepLabels: ["Welcome", "Season", "Water", "Soil & GPS", "AI Plan"],
+        chips: ["🌦️ Live Weather (Drag Me)", "🔬 Zero Fake Lab Data", "🗣️ Voice & EN/TE/HI", "📡 Drag Chips Anywhere"],
+        btnGps: "📍 Lock My Live GPS",
+        btnAnalyze: "🚀 Generate My AI Plan →",
+        locLabel: "Location / Village Name",
+        acresLabel: "Land Size (acres)",
+        soilLabel: "Simple Soil Clues (color, stickiness, drainage)",
+        photoLabel: "Optional Soil Photo (daylight surface shot)"
+      },
+      te: {
+        p0Title: "<span class='grad-1'>AgriSense</span> కు స్వాగతం — స్మార్ట్ వ్యవసాయంలోకి.",
+        stepLabels: ["స్వాగతం", "సీజన్", "నీరు", "మట్టి & GPS", "AI ప్లాన్"],
+        chips: ["🌦️ లైవ్ వాతావరణం (లాగండి)", "🔬 నకిలీ ల్యాబ్ డేటా లేదు", "🗣️ వాయిస్ & EN/TE/HI", "📡 చిప్స్ ఎక్కడికైనా లాగండి"],
+        btnGps: "📍 నా లైవ్ GPS లాక్ చేయండి",
+        btnAnalyze: "🚀 నా AI ప్లాన్ రూపొందించండి →",
+        locLabel: "ప్రాంతం / గ్రామం పేరు",
+        acresLabel: "భూమి విస్తీర్ణం (ఎకరాలు)",
+        soilLabel: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)",
+        photoLabel: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)"
+      },
+      hi: {
+        p0Title: "<span class='grad-1'>AgriSense</span> में आपका स्वागत है — स्मार्ट खेती की ओर।",
+        stepLabels: ["स्वागत", "मौसम", "पानी", "मिट्टी & GPS", "AI प्लान"],
+        chips: ["🌦️ लाइव मौसम (ड्रैग करें)", "🔬 कोई नकली लैब डेटा नहीं", "🗣️ वॉइस & EN/TE/HI", "📡 चिप्स कहीं भी ले जाएं"],
+        btnGps: "📍 मेरा लाइव GPS लॉक करें",
+        btnAnalyze: "🚀 मेरा AI प्लान बनाएं →",
+        locLabel: "स्थान / गांव का नाम",
+        acresLabel: "खेत का आकार (एकड़)",
+        soilLabel: "मिट्टी के संकेत (रंग, नमी, जल निकासी)",
+        photoLabel: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)"
+      }
+    };
+
     function applyLang() {
       const lang = document.getElementById("language").value;
-      const titles = {
-        en: "Welcome to <span class='grad-1'>AgriSense</span> — Next-Gen Smart Farming.",
-        hi: "<span class='grad-1'>AgriSense</span> में आपका स्वागत है — स्मार्ट खेती की ओर।",
-        te: "<span class='grad-1'>AgriSense</span> కు స్వాగతం — స్మార్ట్ వ్యవసాయంలోకి."
-      };
-      document.getElementById("p0Title").innerHTML = titles[lang] || titles.en;
+      const t = I18N[lang] || I18N.en;
+      document.getElementById("p0Title").innerHTML = t.p0Title;
+      document.querySelectorAll(".step-labels span").forEach((el, i) => { if (t.stepLabels[i]) el.textContent = t.stepLabels[i]; });
+      ["chip1", "chip2", "chip3", "chip4"].forEach((id, i) => { const el = document.getElementById(id); if (el && t.chips[i]) el.textContent = t.chips[i]; });
+      const locLbl = document.querySelector("label[for='location_name']");
+      const acresLbl = document.querySelector("label[for='acres']");
+      const soilLbl = document.querySelector("label[for='soil_clues']");
+      const photoLbl = document.querySelector("label[for='soil_image']");
+      const gpsBtn = document.querySelector("button[onclick='getGPS()']");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      if (locLbl) locLbl.textContent = t.locLabel;
+      if (acresLbl) acresLbl.textContent = t.acresLabel;
+      if (soilLbl) soilLbl.textContent = t.soilLabel;
+      if (photoLbl) photoLbl.textContent = t.photoLabel;
+      if (gpsBtn) gpsBtn.textContent = t.btnGps;
+      if (analyzeBtn && !analyzeBtn.disabled) analyzeBtn.textContent = t.btnAnalyze;
     }
   </script>
 </body>
