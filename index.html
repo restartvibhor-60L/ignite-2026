@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense — AI Farming Guide</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1f6f43" />
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --card: #ffffff;
+      --green: #1f6f43;
+      --green-dark: #154d2e;
+      --accent: #e9f5ec;
+      --warn: #fff4e5;
+      --warn-text: #8a4b00;
+      --danger: #fdecec;
+      --danger-text: #8c1d18;
+      --text: #1b241e;
+      --muted: #5a6a5f;
+      --border: #dce5dc;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    main { max-width: 780px; margin: 20px auto; padding: 0 16px; display: grid; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--green-dark); }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; background: #fff;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    button {
+      background: var(--green); color: #fff; border: none; border-radius: 10px;
+      padding: 12px 16px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: var(--green-dark); }
+    button.secondary { background: var(--accent); color: var(--green-dark); border: 1px solid var(--border); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .safe { background: var(--accent); color: var(--green-dark); }
+    .caution { background: var(--warn); color: var(--warn-text); }
+    .wait, .unknown { background: var(--danger); color: var(--danger-text); }
+    .note {
+      background: var(--warn); color: var(--warn-text); border-left: 4px solid #d97706;
+      padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-top: 10px;
+    }
+    .step {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; background: #fafcfa;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    #preview { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 8px; display: none; }
+    #results { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AgriSense</h1>
+      <p>Personal AI Farming Guide • 4 bit builders</p>
+    </div>
+    <select id="language" style="width:auto; padding:6px 10px;">
+      <option value="en">English</option>
+      <option value="te">తెలుగు</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>1. Field Details & Soil Photo</h2>
+      <form id="farmForm">
+        <div class="grid-2">
+          <div>
+            <label for="location_name">Location / Village</label>
+            <input id="location_name" value="My Farm" required />
+          </div>
+          <div>
+            <label for="season">Season</label>
+            <select id="season">
+              <option>Kharif (Monsoon)</option>
+              <option>Rabi (Post-monsoon)</option>
+              <option>Zaid (Summer)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="acres">Land Size (acres)</label>
+            <input id="acres" type="number" step="0.1" min="0.1" value="1.0" required />
+          </div>
+          <div>
+            <label for="water_source">Water Source</label>
+            <select id="water_source">
+              <option>Rain-fed</option>
+              <option>Borewell</option>
+              <option>Canal / Tank</option>
+              <option>Drip / Limited</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="soil_clues">Simple Soil Clues (color, stickiness, drainage)</label>
+        <input id="soil_clues" placeholder="e.g., red loamy, drains quickly after rain" />
+
+        <label for="soil_image">Soil Photo (optional — surface clues only)</label>
+        <input id="soil_image" type="file" accept="image/*" capture="environment" />
+        <img id="preview" alt="Soil preview" />
+
+        <input type="hidden" id="lat" />
+        <input type="hidden" id="lon" />
+
+        <div class="row">
+          <button type="button" class="secondary" onclick="getGPS()">Use My GPS</button>
+          <span id="gpsStatus" class="muted">GPS not set yet</span>
+        </div>
+
+        <div class="row">
+          <button type="submit" id="submitBtn">Analyze Field & Build Plan</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="results">
+      <div class="card">
+        <h2>2. Live Weather & Spray-Window Guard</h2>
+        <div id="weatherBox"></div>
+      </div>
+
+      <div class="card">
+        <h2>3. Estimated Soil Profile & Crop Plan</h2>
+        <div id="analysisBox"></div>
+        <div class="row">
+          <button type="button" class="secondary" onclick="readAloud()">Read Aloud</button>
+          <button type="button" class="secondary" onclick="shareWhatsApp()">Share on WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/analyze-soil";
+    let lastSummary = "";
+
+    document.getElementById("soil_image").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const img = document.getElementById("preview");
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+    });
+
+    function getGPS() {
+      const status = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) {
+        status.textContent = "Geolocation not supported in this browser.";
+        return;
+      }
+      status.textContent = "Fetching GPS...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("lat").value = pos.coords.latitude.toFixed(4);
+          document.getElementById("lon").value = pos.coords.longitude.toFixed(4);
+          status.textContent = `GPS locked: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+        },
+        () => { status.textContent = "GPS denied — weather will show as missing."; }
+      );
+    }
+
+    document.getElementById("farmForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+
+      const fd = new FormData();
+      fd.append("location_name", document.getElementById("location_name").value);
+      fd.append("season", document.getElementById("season").value);
+      fd.append("acres", document.getElementById("acres").value);
+      fd.append("water_source", document.getElementById("water_source").value);
+      fd.append("soil_clues", document.getElementById("soil_clues").value);
+      fd.append("language", document.getElementById("language").value);
+
+      const lat = document.getElementById("lat").value;
+      const lon = document.getElementById("lon").value;
+      if (lat && lon) { fd.append("lat", lat); fd.append("lon", lon); }
+
+      const fileInput = document.getElementById("soil_image");
+      if (fileInput.files[0]) fd.append("soil_image", fileInput.files[0]);
+
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: fd });
+        const data = await res.json();
+        renderResults(data);
+      } catch (err) {
+        alert("Could not reach backend at http://127.0.0.1:8000. Make sure uvicorn is running.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze Field & Build Plan";
+      }
+    });
+
+    function renderResults(data) {
+      const w = data.weather;
+      const a = data.analysis;
+      document.getElementById("results").style.display = "block";
+
+      const badgeClass = (w.spray_status || "unknown").toLowerCase();
+      document.getElementById("weatherBox").innerHTML = `
+        <span class="badge ${badgeClass}">SPRAY: ${w.spray_status}</span>
+        <p style="margin:8px 0 4px;"><strong>${w.spray_message}</strong></p>
+        <p class="muted">
+          Temp: ${w.temperature_c ?? "—"}°C • Humidity: ${w.humidity_pct ?? "—"}% •
+          Rain: ${w.rain_mm ?? "—"} mm • Wind: ${w.wind_kmh ?? "—"} km/h
+        </p>
+        <p class="muted">Source: ${w.source} • Updated: ${w.updated_at}</p>
+      `;
+
+      const cropsHtml = (a.recommended_crops || [])
+        .map(c => `<div class="step"><strong>${c.name}</strong><br/><span class="muted">${c.reason}</span></div>`)
+        .join("");
+      const coachHtml = (a.farming_coach_steps || [])
+        .map(s => `<div class="step"><strong>${s.stage}:</strong> ${s.action}</div>`)
+        .join("");
+
+      document.getElementById("analysisBox").innerHTML = `
+        <p><strong>Estimated Soil Profile:</strong> ${a.estimated_soil_profile}</p>
+        <p class="muted">Visible clues: ${a.visible_clues_only}</p>
+        <div class="note">${a.confidence_label}. ${a.input_and_nutrient_guidance}</div>
+        <p style="margin-top:12px;"><strong>Yield Outlook (Range):</strong> ${a.yield_outlook_range}</p>
+        <h3 style="margin:14px 0 6px; font-size:0.98rem;">Suggested Crop Options</h3>
+        ${cropsHtml}
+        <h3 style="margin:14px 0 6px; font-size:0.98rem;">4-Stage Farming Coach</h3>
+        ${coachHtml}
+        <p class="muted">Source: ${a.source_note} • Updated: ${a.updated_at}</p>
+      `;
+
+      lastSummary = `AgriSense Plan (${w.location}): Spray ${w.spray_status}. ${w.spray_message} ` +
+        `Soil profile: ${a.estimated_soil_profile}. Yield range: ${a.yield_outlook_range}.`;
+    }
+
+    function readAloud() {
+      if (!lastSummary || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(lastSummary));
+    }
+
+    function shareWhatsApp() {
+      if (!lastSummary) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(lastSummary)}`, "_blank");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "AgriSense — AI Farming Guide",
+  "short_name": "AgriSense",
+  "description": "Voice-first, weather-aware farming assistant with estimated soil profiling and Spray-Window Guard.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f2",
+  "theme_color": "#1f6f43",
+  "icons": []
+}
