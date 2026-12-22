@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgriSense — Interactive 3D AI Farming Guide</title>
+  <title>AgriSense — 3D AI Farming Guide</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#070514" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,7 +12,7 @@
   <style>
     :root {
       --bg: #070514;
-      --surface: rgba(14, 12, 34, 0.72);
+      --surface: rgba(14, 12, 34, 0.74);
       --border: rgba(255, 255, 255, 0.16);
       --cyan: #22d3ee;
       --violet: #a855f7;
@@ -43,38 +43,48 @@
       z-index: 0; pointer-events: none;
     }
 
-    /* Glowing Cursor Orb */
     #cursorGlow {
-      position: fixed;
-      width: 260px; height: 260px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 1;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.12) 45%, transparent 70%);
+      position: fixed; width: 260px; height: 260px; border-radius: 50%;
+      pointer-events: none; z-index: 1; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.24), rgba(168, 85, 247, 0.14) 45%, transparent 70%);
       filter: blur(18px);
-      transition: width 0.2s, height 0.2s;
     }
 
-    /* Multi-color drifting aurora blobs */
-    .orb {
-      position: fixed; border-radius: 50%; filter: blur(100px);
-      opacity: 0.34; pointer-events: none; z-index: 0;
-      animation: driftOrb 13s ease-in-out infinite alternate;
+    /* Spinning 3D Hologram Cube (top-right ambient centerpiece) */
+    .holo-stage {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 72px; height: 72px; perspective: 600px;
+      z-index: 40; pointer-events: none;
     }
-    .orb-a { width: 420px; height: 420px; background: linear-gradient(135deg, #a855f7, #f43f5e); top: -120px; left: -120px; }
-    .orb-b { width: 400px; height: 400px; background: linear-gradient(135deg, #06b6d4, #34d399); bottom: -120px; right: -100px; animation-delay: -5s; }
-    @keyframes driftOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(65px, -45px) scale(1.22); }
+    .holo-cube {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d;
+      animation: spinCube 9s linear infinite;
     }
+    @keyframes spinCube {
+      0% { transform: rotateX(0deg) rotateY(0deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg); }
+    }
+    .holo-face {
+      position: absolute; width: 72px; height: 72px;
+      border: 1.5px solid rgba(34, 211, 238, 0.65);
+      background: rgba(168, 85, 247, 0.12);
+      display: grid; place-items: center; font-size: 1.5rem;
+      box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.3);
+      backdrop-filter: blur(4px);
+    }
+    .f-front  { transform: translateZ(36px); }
+    .f-back   { transform: rotateY(180deg) translateZ(36px); }
+    .f-right  { transform: rotateY(90deg) translateZ(36px); }
+    .f-left   { transform: rotateY(-90deg) translateZ(36px); }
+    .f-top    { transform: rotateX(90deg) translateZ(36px); }
+    .f-bottom { transform: rotateX(-90deg) translateZ(36px); }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 60;
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 24px;
-      background: rgba(7, 5, 20, 0.78);
+      background: rgba(7, 5, 20, 0.8);
       backdrop-filter: blur(22px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
@@ -110,67 +120,40 @@
     select#language {
       padding: 8px 14px; border-radius: 12px; font-weight: 700;
       color: #fff; background: rgba(24, 18, 56, 0.92);
-      border: 1px solid rgba(34, 211, 238, 0.45); cursor: pointer;
+      border: 1px solid rgba(34, 211, 238, 0.55); cursor: pointer;
     }
 
     /* Moving Live Ticker */
     .ticker-wrap {
-      position: relative; z-index: 20;
-      overflow: hidden; white-space: nowrap;
-      background: rgba(16, 12, 42, 0.75);
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding: 7px 0;
+      position: relative; z-index: 20; overflow: hidden; white-space: nowrap;
+      background: rgba(16, 12, 42, 0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.1); padding: 7px 0;
     }
     .ticker {
-      display: inline-block;
-      animation: marquee 24s linear infinite;
-      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em;
-      color: #a5f3fc;
+      display: inline-block; animation: marquee 24s linear infinite;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: #a5f3fc;
     }
     .ticker span { margin: 0 26px; }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 
-    /* Draggable Floating 3D Badges */
+    /* Draggable 3D Floating Chips */
     .drag-chip {
-      position: fixed;
-      z-index: 45;
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.8rem; font-weight: 800; color: #fff;
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      position: fixed; z-index: 45; display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; color: #fff;
+      cursor: grab; user-select: none; touch-action: none;
+      backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.32);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 20px rgba(34, 211, 238, 0.25);
       animation: floatChip 4s ease-in-out infinite;
-      transition: box-shadow 0.2s, transform 0.08s;
     }
-    .drag-chip:active {
-      cursor: grabbing;
-      animation-play-state: paused;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.75), 0 0 32px rgba(251, 191, 36, 0.55);
-    }
-    @keyframes floatChip {
-      0%, 100% { transform: translateY(0px) rotate(-1deg); }
-      50% { transform: translateY(-7px) rotate(1.5deg); }
-    }
-    #chip1 { top: 135px; left: 22px; background: linear-gradient(135deg, rgba(168,85,247,0.55), rgba(244,63,94,0.45)); }
-    #chip2 { top: 205px; left: 22px; background: linear-gradient(135deg, rgba(34,211,238,0.5), rgba(52,211,153,0.45)); animation-delay: -1.4s; }
-    #chip3 { top: 135px; right: 22px; background: linear-gradient(135deg, rgba(251,191,36,0.55), rgba(251,146,60,0.45)); animation-delay: -2.2s; }
-    #chip4 { top: 205px; right: 22px; background: linear-gradient(135deg, rgba(56,189,248,0.55), rgba(168,85,247,0.45)); animation-delay: -3.1s; }
+    .drag-chip:active { cursor: grabbing; animation-play-state: paused; box-shadow: 0 20px 40px rgba(0,0,0,0.75), 0 0 32px rgba(251,191,36,0.55); }
+    @keyframes floatChip { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
+    #chip1 { top: 145px; left: 20px; background: linear-gradient(135deg, rgba(168,85,247,0.6), rgba(244,63,94,0.5)); }
+    #chip2 { top: 215px; left: 20px; background: linear-gradient(135deg, rgba(34,211,238,0.55), rgba(52,211,153,0.5)); animation-delay: -1.4s; }
+    #chip3 { top: 145px; right: 20px; background: linear-gradient(135deg, rgba(251,191,36,0.6), rgba(251,146,60,0.5)); animation-delay: -2.2s; }
+    #chip4 { top: 215px; right: 20px; background: linear-gradient(135deg, rgba(56,189,248,0.6), rgba(168,85,247,0.5)); animation-delay: -3.1s; }
     @media (max-width: 1180px) { .drag-chip { display: none; } }
 
-    /* Rainbow Step Progress Bar */
-    .progress-wrap {
-      position: relative; z-index: 10;
-      max-width: 920px; margin: 22px auto 0; padding: 0 18px;
-    }
+    .progress-wrap { position: relative; z-index: 10; max-width: 920px; margin: 22px auto 0; padding: 0 18px; }
     .step-dots { display: flex; justify-content: space-between; position: relative; margin-bottom: 10px; }
     .step-dots::before {
       content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 5px;
@@ -189,43 +172,25 @@
       background: #130e2b; color: #cbd5e1; border: 2px solid rgba(255, 255, 255, 0.28);
       cursor: pointer; transition: all 0.3s ease;
     }
-    .s-dot.done {
-      background: linear-gradient(135deg, #22d3ee, #34d399);
-      color: #041016; border-color: #fff; box-shadow: 0 0 16px rgba(34, 211, 238, 0.7);
-    }
+    .s-dot.done { background: linear-gradient(135deg, #22d3ee, #34d399); color: #041016; border-color: #fff; }
     .s-dot.active {
-      background: linear-gradient(135deg, #f43f5e, #fbbf24);
-      color: #160711; border-color: #fff; transform: scale(1.26);
-      box-shadow: 0 0 26px rgba(251, 191, 36, 0.9);
+      background: linear-gradient(135deg, #f43f5e, #fbbf24); color: #160711;
+      border-color: #fff; transform: scale(1.26); box-shadow: 0 0 26px rgba(251, 191, 36, 0.9);
     }
-    .step-labels {
-      display: flex; justify-content: space-between; font-size: 0.72rem;
-      font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.05em;
-    }
+    .step-labels { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 700; color: #e2e8f0; }
 
-    main {
-      position: relative; z-index: 5;
-      max-width: 960px; margin: 22px auto 70px;
-      padding: 0 18px; perspective: 1800px;
-    }
+    main { position: relative; z-index: 5; max-width: 960px; margin: 22px auto 80px; padding: 0 18px; perspective: 1800px; }
 
     .page { display: none; transform-style: preserve-3d; }
-    .page.active {
-      display: block;
-      animation: flipPage3D 0.65s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
-    }
+    .page.active { display: block; animation: flipPage3D 0.65s cubic-bezier(0.2, 0.9, 0.2, 1) forwards; }
     @keyframes flipPage3D {
       0% { opacity: 0; transform: perspective(1600px) rotateY(-20deg) rotateX(6deg) translateX(70px) scale(0.9); filter: blur(6px); }
       100% { opacity: 1; transform: perspective(1600px) rotateY(0deg) rotateX(0deg) translateX(0) scale(1); filter: blur(0); }
     }
 
     .stage-card {
-      position: relative;
-      background: var(--surface);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border-radius: 28px; padding: 32px;
-      border: 1px solid var(--border);
+      position: relative; background: var(--surface); backdrop-filter: blur(24px);
+      border-radius: 28px; padding: 32px; border: 1px solid var(--border);
       box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       overflow: hidden; transform-style: preserve-3d; transition: transform 0.2s ease-out;
     }
@@ -238,100 +203,86 @@
     }
 
     .badge-top {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
       font-size: 0.76rem; font-weight: 800; color: #fff;
       background: linear-gradient(90deg, rgba(168, 85, 247, 0.35), rgba(34, 211, 238, 0.35));
       border: 1px solid rgba(255, 255, 255, 0.28); margin-bottom: 14px;
     }
-    .pulse {
-      width: 9px; height: 9px; border-radius: 50%;
-      background: #fbbf24; box-shadow: 0 0 14px #fbbf24; animation: pulseDot 1.4s infinite;
-    }
+    .pulse { width: 9px; height: 9px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 14px #fbbf24; animation: pulseDot 1.4s infinite; }
     @keyframes pulseDot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.65);opacity:.45} }
 
-    .stage-card h2 { font-size: clamp(1.7rem, 4.2vw, 2.5rem); line-height: 1.08; margin-bottom: 10px; color: #fff; }
+    .stage-card h2 { font-size: clamp(1.65rem, 4.1vw, 2.45rem); line-height: 1.12; margin-bottom: 10px; color: #fff; }
     .grad-1 { background: linear-gradient(90deg, #fbbf24, #fb7185, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .grad-2 { background: linear-gradient(90deg, #fb923c, #f43f5e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .grad-3 { background: linear-gradient(90deg, #38bdf8, #22d3ee, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .grad-4 { background: linear-gradient(90deg, #34d399, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
 
     .lead { color: #e2e8f0; font-size: 0.99rem; line-height: 1.6; max-width: 700px; margin-bottom: 20px; }
-    .hero-img {
-      width: 100%; height: 230px; object-fit: cover; border-radius: 20px;
-      margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.22);
-      box-shadow: 0 20px 44px rgba(0,0,0,0.6);
-    }
+    .hero-img { width: 100%; height: 220px; object-fit: cover; border-radius: 20px; margin-bottom: 18px; border: 1px solid rgba(255,255,255,0.22); }
 
     .explain-box {
       background: linear-gradient(120deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
       border: 1px solid rgba(34, 211, 238, 0.4); border-left: 4px solid #22d3ee;
       border-radius: 16px; padding: 14px 18px; font-size: 0.89rem; color: #e0f2fe;
-      line-height: 1.5; margin-bottom: 20px;
+      line-height: 1.5; margin-bottom: 18px;
+    }
+
+    /* Live GPS Location + Temp Banner */
+    .gps-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(52, 211, 153, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gps-banner.show { display: flex; animation: flipPage3D 0.4s ease; }
+    .gps-temp-pill {
+      padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 1rem;
+      background: linear-gradient(135deg, #fbbf24, #fb923c); color: #160a02;
     }
 
     .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 16px 0 22px; }
     @media (max-width: 720px) { .options-grid { grid-template-columns: 1fr; } .stage-card { padding: 22px 18px; } }
 
     .opt-card {
-      position: relative; padding: 22px; border-radius: 20px;
-      background: rgba(18, 16, 44, 0.84); border: 2px solid rgba(255, 255, 255, 0.14);
-      cursor: pointer; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
-      transition: all 0.24s cubic-bezier(0.2, 0.85, 0.2, 1);
-      animation: bobFloat 4.4s ease-in-out infinite;
+      padding: 22px; border-radius: 20px; background: rgba(18, 16, 44, 0.84);
+      border: 2px solid rgba(255, 255, 255, 0.14); cursor: pointer;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      transition: all 0.24s ease; animation: bobFloat 4.4s ease-in-out infinite;
     }
     .opt-card:nth-child(2) { animation-delay: -1.1s; }
     .opt-card:nth-child(3) { animation-delay: -2.2s; }
     .opt-card:nth-child(4) { animation-delay: -3.3s; }
     @keyframes bobFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-    .opt-card.c-purple { border-color: rgba(168, 85, 247, 0.45); }
-    .opt-card.c-amber  { border-color: rgba(251, 191, 36, 0.45); }
-    .opt-card.c-pink   { border-color: rgba(244, 63, 94, 0.45); }
-    .opt-card.c-cyan   { border-color: rgba(34, 211, 238, 0.45); }
-    .opt-card:hover {
-      transform: translateY(-10px) scale(1.035) !important; animation-play-state: paused;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.7), 0 0 30px rgba(34, 211, 238, 0.35);
-    }
+    .opt-card:hover { transform: translateY(-10px) scale(1.035) !important; animation-play-state: paused; border-color: #22d3ee; }
     .opt-card.selected {
       background: linear-gradient(145deg, rgba(168, 85, 247, 0.32), rgba(34, 211, 238, 0.28));
-      border-color: #fbbf24;
-      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.32), 0 20px 44px rgba(168, 85, 247, 0.4);
+      border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.32), 0 20px 44px rgba(168, 85, 247, 0.4);
     }
-    .opt-card .icon { font-size: 2.2rem; margin-bottom: 8px; display: inline-block; transition: transform 0.25s ease; }
-    .opt-card:hover .icon { transform: scale(1.3) rotate(-10deg); }
+    .opt-card .icon { font-size: 2.2rem; margin-bottom: 8px; display: inline-block; }
     .opt-card h3 { font-size: 1.1rem; color: #fff; margin-bottom: 6px; }
     .opt-card p { font-size: 0.85rem; color: #cbd5e1; line-height: 1.45; }
-    .opt-tag {
-      display: inline-block; margin-top: 10px; padding: 4px 11px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 800; color: #0b071e;
-      background: linear-gradient(90deg, #fbbf24, #34d399);
-    }
 
-    label {
-      display: block; font-size: 0.76rem; font-weight: 700; color: #67e8f9;
-      text-transform: uppercase; letter-spacing: 0.05em; margin: 14px 0 6px;
-    }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: #67e8f9; margin: 14px 0 6px; }
     input, select {
       width: 100%; padding: 13px 15px; border-radius: 13px; font-size: 0.96rem;
-      color: #fff; background: rgba(10, 8, 28, 0.92);
-      border: 1px solid rgba(168, 85, 247, 0.38);
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.55);
+      color: #fff; background: rgba(10, 8, 28, 0.92); border: 1px solid rgba(168, 85, 247, 0.38);
     }
-    input:focus, select:focus {
-      outline: none; border-color: #22d3ee; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28);
-    }
+    input:focus, select:focus { outline: none; border-color: #22d3ee; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.28); }
 
-    .nav-actions {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; margin-top: 26px; flex-wrap: wrap;
-    }
+    .nav-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
     .btn-3d {
       display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-      padding: 14px 28px; border: none; border-radius: 15px;
+      padding: 14px 26px; border: none; border-radius: 15px;
       font-size: 0.96rem; font-weight: 800; color: #09061a;
       background: linear-gradient(90deg, #fbbf24, #f472b6, #22d3ee);
       background-size: 200% auto; animation: rgbFlow 4s linear infinite;
-      box-shadow: 0 7px 0 #311042, 0 18px 36px rgba(244, 63, 94, 0.4), inset 0 1px 1px rgba(255,255,255,0.85);
+      box-shadow: 0 7px 0 #311042, 0 18px 36px rgba(244, 63, 94, 0.4);
       cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
     .btn-3d:hover { transform: translateY(-3px) scale(1.03); }
@@ -339,8 +290,7 @@
     .btn-3d.ghost {
       color: #f8fafc; animation: none;
       background: linear-gradient(180deg, rgba(46, 36, 94, 0.95), rgba(22, 17, 50, 0.95));
-      border: 1px solid rgba(255,255,255,0.22);
-      box-shadow: 0 6px 0 #09061a, 0 12px 24px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 6px 0 #09061a;
     }
     .btn-3d.ghost:active { transform: translateY(5px); box-shadow: 0 1px 0 #09061a; }
 
@@ -348,13 +298,9 @@
     @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
     .metric {
       border-radius: 18px; padding: 16px; text-align: center;
-      border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 12px 26px rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06);
       transition: transform 0.2s ease;
     }
-    .metric:nth-child(1) { background: linear-gradient(145deg, rgba(251, 146, 60, 0.28), rgba(244, 63, 94, 0.22)); }
-    .metric:nth-child(2) { background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.22)); }
-    .metric:nth-child(3) { background: linear-gradient(145deg, rgba(34, 211, 238, 0.28), rgba(52, 211, 153, 0.22)); }
-    .metric:nth-child(4) { background: linear-gradient(145deg, rgba(168, 85, 247, 0.28), rgba(244, 114, 182, 0.22)); }
     .metric:hover { transform: translateY(-6px) scale(1.06); }
     .metric .val { font-size: 1.55rem; font-weight: 800; color: #fff; }
     .metric .lbl { font-size: 0.72rem; color: #e2e8f0; text-transform: uppercase; margin-top: 3px; }
@@ -366,33 +312,39 @@
 
     .step-item {
       padding: 14px 16px; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px;
-      margin-bottom: 10px; background: rgba(20, 16, 48, 0.76); transition: transform 0.2s ease, border-color 0.2s ease;
+      margin-bottom: 10px; background: rgba(20, 16, 48, 0.76);
     }
-    .step-item:hover { transform: translateX(8px); border-color: #22d3ee; }
     .note {
       background: rgba(251, 191, 36, 0.14); color: #fef3c7;
       border: 1px solid rgba(251, 191, 36, 0.4); border-left: 4px solid #fbbf24;
       padding: 12px 15px; border-radius: 14px; font-size: 0.86rem; margin-top: 12px;
     }
-    #preview { max-width: 100%; max-height: 190px; border-radius: 14px; margin-top: 10px; display: none; border: 2px solid #22d3ee; }
+    #preview { max-width: 100%; max-height: 180px; border-radius: 14px; margin-top: 10px; display: none; border: 2px solid #22d3ee; }
     .muted { color: var(--muted); font-size: 0.82rem; }
-    .spinner {
-      width: 16px; height: 16px; border: 2.5px solid rgba(9,6,26,0.28);
-      border-top-color: #09061a; border-radius: 50%; animation: spin 0.7s linear infinite;
-    }
+    .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(9,6,26,0.28); border-top-color: #09061a; border-radius: 50%; animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <canvas id="spaceCanvas"></canvas>
   <div id="cursorGlow"></div>
-  <div class="orb orb-a"></div>
-  <div class="orb orb-b"></div>
 
-  <!-- Draggable Movable 3D Floating Chips -->
-  <div class="drag-chip" id="chip1">🌦️ Live Weather (Drag Me)</div>
+  <!-- Spinning 3D Hologram Cube -->
+  <div class="holo-stage">
+    <div class="holo-cube">
+      <div class="holo-face f-front">🌱</div>
+      <div class="holo-face f-back">🌦️</div>
+      <div class="holo-face f-right">💧</div>
+      <div class="holo-face f-left">📡</div>
+      <div class="holo-face f-top">🤖</div>
+      <div class="holo-face f-bottom">🌾</div>
+    </div>
+  </div>
+
+  <!-- Draggable Floating 3D Chips -->
+  <div class="drag-chip" id="chip1">🌦️ Live Weather (Drag)</div>
   <div class="drag-chip" id="chip2">🔬 Zero Fake Lab Data</div>
-  <div class="drag-chip" id="chip3">🗣️ Voice & EN/TE/HI</div>
+  <div class="drag-chip" id="chip3">🗣️ EN / తెలుగు / हिन्दी</div>
   <div class="drag-chip" id="chip4">📡 Drag Chips Anywhere</div>
 
   <header>
@@ -400,28 +352,28 @@
       <div class="logo-3d">🌱</div>
       <div>
         <h1>AgriSense</h1>
-        <small>Interactive 3D AI Farming Guide • IGNITE 2026</small>
+        <small>3D AI Farming Guide • IGNITE 2026</small>
       </div>
     </div>
     <select id="language" onchange="applyLang()">
       <option value="en">English</option>
-      <option value="hi">हिन्दी</option>
-      <option value="te">తెలుగు</option>
+      <option value="te">తెలుగు (Telugu)</option>
+      <option value="hi">हिन्दी (Hindi)</option>
     </select>
   </header>
 
   <div class="ticker-wrap">
     <div class="ticker">
       <span>⚡ LIVE OPEN-METEO WEATHER</span>
+      <span>📍 GPS AREA NAME & LIVE TEMP</span>
       <span>🛡️ SPRAY-WINDOW GUARD: SAFE / CAUTION / WAIT</span>
-      <span>🔬 NO FAKE LAB PH OR NPK</span>
-      <span>🤖 GEMINI 2.5 FLASH + RULE FALLBACK</span>
-      <span>🖱️ GRAB & DRAG THE FLOATING CHIPS</span>
+      <span>🗣️ ENGLISH • తెలుగు • हिन्दी</span>
+      <span>🖱️ DRAG THE FLOATING 3D CHIPS</span>
       <span>⚡ LIVE OPEN-METEO WEATHER</span>
+      <span>📍 GPS AREA NAME & LIVE TEMP</span>
       <span>🛡️ SPRAY-WINDOW GUARD: SAFE / CAUTION / WAIT</span>
-      <span>🔬 NO FAKE LAB PH OR NPK</span>
-      <span>🤖 GEMINI 2.5 FLASH + RULE FALLBACK</span>
-      <span>🖱️ GRAB & DRAG THE FLOATING CHIPS</span>
+      <span>🗣️ ENGLISH • తెలుగు • हिन्दी</span>
+      <span>🖱️ DRAG THE FLOATING 3D CHIPS</span>
     </div>
   </div>
 
@@ -440,80 +392,63 @@
   </div>
 
   <main>
+    <!-- PAGE 1 -->
     <section class="page active" id="page-0">
       <div class="stage-card tilt">
-        <span class="badge-top"><span class="pulse"></span> Interactive 3D Experience</span>
-        <img class="hero-img" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80" alt="Sunrise over vibrant farmland" />
+        <span class="badge-top"><span class="pulse"></span> <span id="b0">Interactive 3D Experience</span></span>
+        <img class="hero-img" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80" alt="Sunrise farmland" />
         <h2 id="p0Title">Welcome to <span class="grad-1">AgriSense</span> — Next-Gen Smart Farming.</h2>
-        <p class="lead">Grab and drag the floating 3D chips on the sides, move your mouse to tilt the holographic globe, and step through our guided wizard to build a live, honest farming plan.</p>
-        <div class="explain-box">
-          ✨ <strong>Live & Interactive:</strong> Every page explains what your choice means for your farm before combining live <strong>Open-Meteo weather</strong> with <strong>Gemini Vision</strong>.
-        </div>
+        <p class="lead" id="p0Lead">Move your mouse to tilt the 3D globe, grab the floating chips, and tap Next to get your live area name, temperature, and honest AI farming plan.</p>
         <div class="nav-actions">
-          <span class="muted">~30 sec walkthrough • Voice & WhatsApp ready</span>
-          <button class="btn-3d" onclick="goPage(1)">Start Guided Tour →</button>
+          <span class="muted" id="p0Meta">Voice & EN / తెలుగు / हिन्दी ready</span>
+          <button class="btn-3d" id="btnStart" onclick="goPage(1)">Start Guided Tour →</button>
         </div>
       </div>
     </section>
 
+    <!-- PAGE 2 -->
     <section class="page" id="page-1">
       <div class="stage-card tilt">
-        <span class="badge-top"><span class="pulse"></span> Step 2 of 5 • Crop Calendar</span>
-        <h2>Choose Your <span class="grad-2">Growing Season</span></h2>
-        <div class="explain-box">
-          🌦️ <strong>Why this matters:</strong> Rainfall, heat, and humidity flip across seasons. Choosing accurately prevents suggesting crops that struggle in your current weather.
-        </div>
+        <span class="badge-top"><span class="pulse"></span> Step 2 / 5</span>
+        <h2 id="p1Title">Choose Your <span class="grad-2">Growing Season</span></h2>
         <div class="options-grid">
-          <div class="opt-card c-cyan selected" data-val="Kharif (Monsoon)" onclick="pickCard('season', this)">
+          <div class="opt-card selected" data-val="Kharif (Monsoon)" onclick="pickCard('season', this)">
             <span class="icon">🌧️</span><h3>Kharif (Monsoon)</h3>
-            <p>Best when rains arrive (June–Oct). Higher humidity and moisture support rain-fed crops and pulses.</p>
-            <span class="opt-tag">High Rain Window</span>
+            <p>June–Oct rainy season. Supports rain-fed crops and pulses.</p>
           </div>
-          <div class="opt-card c-purple" data-val="Rabi (Post-monsoon)" onclick="pickCard('season', this)">
+          <div class="opt-card" data-val="Rabi (Post-monsoon)" onclick="pickCard('season', this)">
             <span class="icon">❄️</span><h3>Rabi (Post-monsoon)</h3>
-            <p>Cooler, drier months (Nov–March). Relies on stored soil moisture or irrigation with calmer spray windows.</p>
-            <span class="opt-tag">Cool & Dry Window</span>
+            <p>Nov–Mar cool & dry months with calmer spray windows.</p>
           </div>
-          <div class="opt-card c-amber" data-val="Zaid (Summer)" onclick="pickCard('season', this)">
+          <div class="opt-card" data-val="Zaid (Summer)" onclick="pickCard('season', this)">
             <span class="icon">☀️</span><h3>Zaid (Summer)</h3>
-            <p>Hot short window (March–June). Needs drought-tolerant choices and strict water conservation.</p>
-            <span class="opt-tag">High Heat Care</span>
+            <p>Mar–Jun hot window. Focus on drought-tolerant crops.</p>
           </div>
         </div>
         <div class="nav-actions">
           <button class="btn-3d ghost" onclick="goPage(0)">← Back</button>
-          <button class="btn-3d" onclick="goPage(2)">Next: Water Source →</button>
+          <button class="btn-3d" onclick="goPage(2)">Next: Water →</button>
         </div>
       </div>
     </section>
 
+    <!-- PAGE 3 -->
     <section class="page" id="page-2">
       <div class="stage-card tilt">
-        <span class="badge-top"><span class="pulse"></span> Step 3 of 5 • Irrigation Risk</span>
-        <h2>Select Your <span class="grad-3">Water Source</span></h2>
-        <div class="explain-box">
-          💧 <strong>Why this matters:</strong> Water reliability decides crop risk. AgriSense adapts suggestions so you avoid thirsty crops when water supply is tight.
-        </div>
+        <span class="badge-top"><span class="pulse"></span> Step 3 / 5</span>
+        <h2 id="p2Title">Select Your <span class="grad-3">Water Source</span></h2>
         <div class="options-grid">
-          <div class="opt-card c-cyan selected" data-val="Rain-fed" onclick="pickCard('water', this)">
-            <span class="icon">☁️</span><h3>Rain-fed</h3>
-            <p>Depends fully on rainfall. We prioritize lower-risk millets, pulses, and moisture-saving steps.</p>
-            <span class="opt-tag">Conservative Risk</span>
+          <div class="opt-card selected" data-val="Rain-fed" onclick="pickCard('water', this)">
+            <span class="icon">☁️</span><h3>Rain-fed</h3><p>Depends fully on rainfall.</p>
           </div>
-          <div class="opt-card c-purple" data-val="Borewell" onclick="pickCard('water', this)">
-            <span class="icon">🛠️</span><h3>Borewell</h3>
-            <p>Steady groundwater backup lets you schedule watering closely with crop growth stages.</p>
-            <span class="opt-tag">Controlled Water</span>
+          <div class="opt-card" data-val="Borewell" onclick="pickCard('water', this)">
+            <span class="icon">🛠️</span><h3>Borewell</h3><p>Steady groundwater backup.</p>
           </div>
-          <div class="opt-card c-pink" data-val="Canal / Tank" onclick="pickCard('water', this)">
-            <span class="icon">🌊</span><h3>Canal / Tank</h3>
-            <p>Seasonal bulk supply—great when flow is active, with drainage care during heavy rain.</p>
-            <span class="opt-tag">Seasonal Supply</span>
+          <div class="opt-card" data-val="Canal / Tank" onclick="pickCard('water', this)">
+            <span class="icon">🌊</span><h3>Canal / Tank</h3><p>Seasonal bulk water supply.</p>
           </div>
-          <div class="opt-card c-amber" data-val="Drip / Limited" onclick="pickCard('water', this)">
-            <span class="icon">🎯</span><h3>Drip / Limited</h3>
-            <p>High-efficiency targeted drops. Ideal for stretching every liter during dry spells.</p>
-            <span class="opt-tag">High Efficiency</span>
+          <div class="opt-card" data-val="Drip / Limited" onclick="pickCard('water', this)">
+            <span class="icon">🎯</span><h3>Drip / Limited</h3><p>High-efficiency targeted drops.</p>
           </div>
         </div>
         <div class="nav-actions">
@@ -523,27 +458,43 @@
       </div>
     </section>
 
+    <!-- PAGE 4 -->
     <section class="page" id="page-3">
       <div class="stage-card tilt">
-        <span class="badge-top"><span class="pulse"></span> Step 4 of 5 • Live Data Inputs</span>
-        <h2>Add Field <span class="grad-4">Clues & GPS</span></h2>
-        <div class="explain-box">
-          📡 <strong>Honest Science Rule:</strong> A phone photo shows surface color/texture clues only—not lab pH or NPK. Locking GPS pulls live <strong>Open-Meteo</strong> rain & wind for your Spray-Window Guard.
+        <span class="badge-top"><span class="pulse"></span> Step 4 / 5</span>
+        <h2 id="p3Title">Add Field <span class="grad-4">Clues & GPS</span></h2>
+        <div class="options-grid" style="animation:none; margin-bottom:10px;">
+          <div>
+            <label for="location_name" id="lblLoc">Location / Area Name</label>
+            <input id="location_name" value="My Farm" required />
+          </div>
+          <div>
+            <label for="acres" id="lblAcres">Land Size (acres)</label>
+            <input id="acres" type="number" step="0.1" min="0.1" value="1.0" required />
+          </div>
         </div>
-        <div class="options-grid" style="animation:none;">
-          <div><label for="location_name">Location / Village Name</label><input id="location_name" value="My Farm" required /></div>
-          <div><label for="acres">Land Size (acres)</label><input id="acres" type="number" step="0.1" min="0.1" value="1.0" required /></div>
-        </div>
-        <label for="soil_clues">Simple Soil Clues (color, stickiness, drainage)</label>
+        <label for="soil_clues" id="lblSoil">Simple Soil Clues (color, stickiness, drainage)</label>
         <input id="soil_clues" placeholder="e.g., red loamy, drains quickly after rain" />
-        <label for="soil_image">Optional Soil Photo (daylight surface shot)</label>
+        <label for="soil_image" id="lblPhoto">Optional Soil Photo (daylight surface shot)</label>
         <input id="soil_image" type="file" accept="image/*" capture="environment" />
         <img id="preview" alt="Soil preview" />
         <input type="hidden" id="lat" /><input type="hidden" id="lon" />
+
         <div style="display:flex; gap:12px; align-items:center; margin-top:16px; flex-wrap:wrap;">
-          <button type="button" class="btn-3d ghost" onclick="getGPS()">📍 Lock My Live GPS</button>
+          <button type="button" class="btn-3d ghost" id="btnGps" onclick="getGPS()">📍 Lock My Live GPS</button>
           <span id="gpsStatus" class="muted">GPS not locked yet</span>
         </div>
+
+        <!-- Instant Live GPS Area + Temperature Card -->
+        <div class="gps-banner" id="gpsBanner">
+          <div>
+            <div style="font-size:0.75rem; color:#67e8f9; font-weight:700; text-transform:uppercase;">Live GPS Lock</div>
+            <div id="gpsPlace" style="font-size:1.05rem; font-weight:800; color:#fff;">—</div>
+            <div id="gpsCoords" class="muted">—</div>
+          </div>
+          <div class="gps-temp-pill" id="gpsTemp">--°C</div>
+        </div>
+
         <div class="nav-actions">
           <button class="btn-3d ghost" onclick="goPage(2)">← Back</button>
           <button class="btn-3d" id="analyzeBtn" onclick="runAnalysis()">🚀 Generate My AI Plan →</button>
@@ -551,9 +502,10 @@
       </div>
     </section>
 
+    <!-- PAGE 5 -->
     <section class="page" id="page-4">
       <div class="stage-card tilt">
-        <span class="badge-top"><span class="pulse"></span> Step 5 of 5 • Live Report</span>
+        <span class="badge-top"><span class="pulse"></span> Step 5 / 5</span>
         <h2>Your <span class="grad-1">AgriSense</span> Field Plan</h2>
         <div id="weatherBox"></div>
         <hr style="border:none; border-top:1px solid rgba(255,255,255,0.14); margin:22px 0;" />
@@ -575,40 +527,100 @@
     let selectedWater = "Rain-fed";
     let lastSummary = "";
 
-    // Cursor Glow Follow
-    const glow = document.getElementById("cursorGlow");
-    window.addEventListener("mousemove", (e) => {
-      glow.style.left = e.clientX + "px";
-      glow.style.top = e.clientY + "px";
-    });
+    const I18N = {
+      en: {
+        p0Title: "Welcome to <span class='grad-1'>AgriSense</span> — Next-Gen Smart Farming.",
+        p0Lead: "Move your mouse to tilt the 3D globe, grab the floating chips, and tap Next to get your live area name, temperature, and honest AI farming plan.",
+        btnStart: "Start Guided Tour →",
+        p1Title: "Choose Your <span class='grad-2'>Growing Season</span>",
+        p2Title: "Select Your <span class='grad-3'>Water Source</span>",
+        p3Title: "Add Field <span class='grad-4'>Clues & GPS</span>",
+        stepLabels: ["Welcome", "Season", "Water", "Soil & GPS", "AI Plan"],
+        chips: ["🌦️ Live Weather (Drag)", "🔬 Zero Fake Lab Data", "🗣️ EN / తెలుగు / हिन्दी", "📡 Drag Chips Anywhere"],
+        lblLoc: "Location / Area Name",
+        lblAcres: "Land Size (acres)",
+        lblSoil: "Simple Soil Clues (color, stickiness, drainage)",
+        lblPhoto: "Optional Soil Photo (daylight surface shot)",
+        btnGps: "📍 Lock My Live GPS",
+        btnAnalyze: "🚀 Generate My AI Plan →"
+      },
+      te: {
+        p0Title: "<span class='grad-1'>AgriSense</span> కు స్వాగతం — స్మార్ట్ వ్యవసాయంలోకి.",
+        p0Lead: "3D గ్లోబ్‌ను తిప్పడానికి మౌస్ కదపండి, ఫ్లోటింగ్ చిప్స్ లాగండి మరియు మీ ప్రాంతం పేరు, ఉష్ణోగ్రత, AI ప్లాన్ కోసం ముందుకు వెళ్ళండి.",
+        btnStart: "ప్రారంభించండి →",
+        p1Title: "మీ <span class='grad-2'>పంట సీజన్‌ను</span> ఎంచుకోండి",
+        p2Title: "మీ <span class='grad-3'>నీటి వనరును</span> ఎంచుకోండి",
+        p3Title: "పొలం వివరాలు & <span class='grad-4'>లైవ్ GPS</span>",
+        stepLabels: ["స్వాగతం", "సీజన్", "నీరు", "మట్టి & GPS", "AI ప్లాన్"],
+        chips: ["🌦️ లైవ్ వాతావరణం (లాగండి)", "🔬 నకిలీ ల్యాబ్ డేటా లేదు", "🗣️ EN / తెలుగు / हिन्दी", "📡 చిప్స్ ఎక్కడికైనా లాగండి"],
+        lblLoc: "ప్రాంతం / గ్రామం పేరు",
+        lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)",
+        lblSoil: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)",
+        lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)",
+        btnGps: "📍 నా లైవ్ GPS లాక్ చేయండి",
+        btnAnalyze: "🚀 నా AI ప్లాన్ రూపొందించండి →"
+      },
+      hi: {
+        p0Title: "<span class='grad-1'>AgriSense</span> में आपका स्वागत है — स्मार्ट खेती की ओर।",
+        p0Lead: "3D ग्लोब को घुमाने के लिए माउस हिलाएं, फ्लोटिंग चिप्स ड्रैग करें और अपने क्षेत्र का नाम, तापमान और AI प्लान पाएं।",
+        btnStart: "गाइडेड टूर शुरू करें →",
+        p1Title: "अपना <span class='grad-2'>खेती सीज़न</span> चुनें",
+        p2Title: "अपना <span class='grad-3'>पानी का स्रोत</span> चुनें",
+        p3Title: "खेत के संकेत & <span class='grad-4'>लाइव GPS</span>",
+        stepLabels: ["स्वागत", "मौसम", "पानी", "मिट्टी & GPS", "AI प्लान"],
+        chips: ["🌦️ लाइव मौसम (ड्रैग)", "🔬 कोई नकली लैब डेटा नहीं", "🗣️ EN / తెలుగు / हिन्दी", "📡 चिप्स कहीं भी ले जाएं"],
+        lblLoc: "स्थान / क्षेत्र का नाम",
+        lblAcres: "खेत का आकार (एकड़)",
+        lblSoil: "मिट्टी के संकेत (रंग, नमी, जल निकासी)",
+        lblPhoto: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)",
+        btnGps: "📍 मेरा लाइव GPS लॉक करें",
+        btnAnalyze: "🚀 मेरा AI प्लान बनाएं →"
+      }
+    };
 
-    // Make Floating Chips Fully Draggable
+    function applyLang() {
+      const lang = document.getElementById("language").value;
+      const t = I18N[lang] || I18N.en;
+      document.getElementById("p0Title").innerHTML = t.p0Title;
+      document.getElementById("p0Lead").textContent = t.p0Lead;
+      document.getElementById("btnStart").textContent = t.btnStart;
+      document.getElementById("p1Title").innerHTML = t.p1Title;
+      document.getElementById("p2Title").innerHTML = t.p2Title;
+      document.getElementById("p3Title").innerHTML = t.p3Title;
+      document.getElementById("lblLoc").textContent = t.lblLoc;
+      document.getElementById("lblAcres").textContent = t.lblAcres;
+      document.getElementById("lblSoil").textContent = t.lblSoil;
+      document.getElementById("lblPhoto").textContent = t.lblPhoto;
+      document.getElementById("btnGps").textContent = t.btnGps;
+      const ab = document.getElementById("analyzeBtn");
+      if (ab && !ab.disabled) ab.textContent = t.btnAnalyze;
+      document.querySelectorAll(".step-labels span").forEach((el, i) => { if (t.stepLabels[i]) el.textContent = t.stepLabels[i]; });
+      ["chip1", "chip2", "chip3", "chip4"].forEach((id, i) => { const el = document.getElementById(id); if (el && t.chips[i]) el.textContent = t.chips[i]; });
+    }
+
+    // Glowing cursor follow
+    const glow = document.getElementById("cursorGlow");
+    window.addEventListener("mousemove", (e) => { glow.style.left = e.clientX + "px"; glow.style.top = e.clientY + "px"; });
+
+    // Draggable 3D chips
     document.querySelectorAll(".drag-chip").forEach(chip => {
       let dragging = false, offX = 0, offY = 0;
       chip.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        chip.setPointerCapture(e.pointerId);
+        dragging = true; chip.setPointerCapture(e.pointerId);
         const r = chip.getBoundingClientRect();
-        offX = e.clientX - r.left;
-        offY = e.clientY - r.top;
-        chip.style.right = "auto";
-        chip.style.left = r.left + "px";
-        chip.style.top = r.top + "px";
+        offX = e.clientX - r.left; offY = e.clientY - r.top;
+        chip.style.right = "auto"; chip.style.left = r.left + "px"; chip.style.top = r.top + "px";
       });
       chip.addEventListener("pointermove", (e) => {
         if (!dragging) return;
-        chip.style.left = (e.clientX - offX) + "px";
-        chip.style.top = (e.clientY - offY) + "px";
+        chip.style.left = (e.clientX - offX) + "px"; chip.style.top = (e.clientY - offY) + "px";
       });
       chip.addEventListener("pointerup", () => { dragging = false; });
     });
 
     function goPage(idx) {
       document.querySelectorAll(".page").forEach((p, i) => p.classList.toggle("active", i === idx));
-      document.querySelectorAll(".s-dot").forEach((d, i) => {
-        d.classList.toggle("active", i === idx);
-        d.classList.toggle("done", i < idx);
-      });
+      document.querySelectorAll(".s-dot").forEach((d, i) => { d.classList.toggle("active", i === idx); d.classList.toggle("done", i < idx); });
       document.getElementById("progressFill").style.width = `${(idx / 4) * 100}%`;
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -620,35 +632,81 @@
       if (type === "water") selectedWater = el.dataset.val;
     }
 
-    // Live 3D Spectrum Globe + Orbital Rings
+    // Live GPS -> Area Name + Instant Temperature (OpenStreetMap Nominatim + Open-Meteo)
+    async function getGPS() {
+      const st = document.getElementById("gpsStatus");
+      const locInput = document.getElementById("location_name");
+      const banner = document.getElementById("gpsBanner");
+      const placeEl = document.getElementById("gpsPlace");
+      const coordsEl = document.getElementById("gpsCoords");
+      const tempEl = document.getElementById("gpsTemp");
+
+      if (!navigator.geolocation) { st.textContent = "Geolocation not supported."; return; }
+      st.textContent = "Locking GPS...";
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          document.getElementById("lat").value = lat;
+          document.getElementById("lon").value = lon;
+          coordsEl.textContent = `${lat}, ${lon}`;
+          banner.classList.add("show");
+          placeEl.textContent = "Finding area name...";
+          tempEl.textContent = "...";
+          st.textContent = `✅ Locked (${lat}, ${lon})`;
+
+          const lang = document.getElementById("language").value || "en";
+
+          // 1. Reverse geocode area name
+          try {
+            const gRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`);
+            const geo = await gRes.json();
+            const a = geo.address || {};
+            const parts = [
+              a.suburb || a.neighbourhood || a.village || a.town || a.hamlet,
+              a.city || a.county || a.state_district,
+              a.state
+            ].filter(Boolean);
+            const placeName = parts.length ? parts.join(", ") : (geo.display_name || `${lat}, ${lon}`);
+            locInput.value = placeName;
+            placeEl.textContent = `📍 ${placeName}`;
+          } catch (e) {
+            placeEl.textContent = `📍 ${lat}, ${lon}`;
+          }
+
+          // 2. Fetch live temperature right away
+          try {
+            const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`);
+            const wData = await wRes.json();
+            const cur = wData.current || {};
+            tempEl.textContent = `${cur.temperature_2m ?? "--"}°C • ${cur.relative_humidity_2m ?? "--"}% RH`;
+          } catch (e) {
+            tempEl.textContent = "Offline";
+          }
+        },
+        () => { st.textContent = "GPS denied — please type your area name manually."; },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    // 3D Spectrum Globe + Orbital Rings
     const canvas = document.getElementById("spaceCanvas");
     const ctx = canvas.getContext("2d");
     let cw, ch, angle = 0, hueShift = 0, mx = 0, my = 0;
     function resize() { cw = canvas.width = window.innerWidth; ch = canvas.height = window.innerHeight; }
     window.addEventListener("resize", resize); resize();
-    window.addEventListener("mousemove", (e) => {
-      mx = (e.clientX / cw - 0.5) * 0.55;
-      my = (e.clientY / ch - 0.5) * 0.55;
-    });
-
-    const stars = Array.from({ length: 85 }, () => ({
-      x: Math.random() * cw, y: Math.random() * ch,
-      r: Math.random() * 1.9 + 0.5, s: Math.random() * 0.45 + 0.12,
-      h: Math.floor(Math.random() * 360)
-    }));
+    window.addEventListener("mousemove", (e) => { mx = (e.clientX / cw - 0.5) * 0.55; my = (e.clientY / ch - 0.5) * 0.55; });
+    const stars = Array.from({ length: 85 }, () => ({ x: Math.random() * cw, y: Math.random() * ch, r: Math.random() * 1.9 + 0.5, s: Math.random() * 0.45 + 0.12, h: Math.floor(Math.random() * 360) }));
 
     function draw3D() {
       ctx.clearRect(0, 0, cw, ch);
-      hueShift = (hueShift + 0.35) % 360;
-      angle += 0.005;
-
+      hueShift = (hueShift + 0.35) % 360; angle += 0.005;
       stars.forEach(st => {
-        st.y -= st.s;
-        if (st.y < 0) st.y = ch;
+        st.y -= st.s; if (st.y < 0) st.y = ch;
         ctx.fillStyle = `hsla(${(st.h + hueShift) % 360}, 90%, 72%, 0.6)`;
         ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
       });
-
       const cx = cw * 0.5, cy = ch * 0.54, R = Math.min(cw, ch) * 0.35;
       ctx.lineWidth = 1.15;
       for (let lat = -60; lat <= 60; lat += 24) {
@@ -662,25 +720,12 @@
         }
         ctx.stroke();
       }
-      for (let lon = 0; lon < 360; lon += 30) {
-        ctx.strokeStyle = `hsla(${(lon + hueShift) % 360}, 88%, 68%, 0.16)`;
-        ctx.beginPath();
-        for (let lat = -90; lat <= 90; lat += 10) {
-          const phi = (lat * Math.PI) / 180, theta = ((lon * Math.PI) / 180) + angle + mx;
-          const x = R * Math.cos(phi) * Math.sin(theta), y = R * Math.sin(phi) + my * 130, z = R * Math.cos(phi) * Math.cos(theta);
-          const s = 620 / (620 + z), px = cx + x * s, py = cy + y * s;
-          if (lat === -90) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      }
       ctx.save();
       ctx.translate(cx, cy + my * 40);
       ctx.rotate(-0.28 + Math.sin(angle * 0.7) * 0.08);
-      ctx.strokeStyle = `hsla(${(hueShift + 45) % 360}, 95%, 68%, 0.35)`;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(0, 0, R * 1.38, R * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `hsla(${(hueShift + 45) % 360}, 95%, 68%, 0.38)`;
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.38, R * 0.36, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
-
       requestAnimationFrame(draw3D);
     }
     draw3D();
@@ -699,44 +744,6 @@
       if (f) { img.src = URL.createObjectURL(f); img.style.display = "block"; }
       else { img.style.display = "none"; }
     });
-
-    async function getGPS() {
-      const st = document.getElementById("gpsStatus");
-      const locInput = document.getElementById("location_name");
-      if (!navigator.geolocation) {
-        st.textContent = "Geolocation not supported.";
-        return;
-      }
-      st.textContent = "Locking GPS...";
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude.toFixed(5);
-          const lon = pos.coords.longitude.toFixed(5);
-          document.getElementById("lat").value = lat;
-          document.getElementById("lon").value = lon;
-          st.textContent = `Locked (${lat}, ${lon}) — finding area name...`;
-          try {
-            const lang = document.getElementById("language").value || "en";
-            const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`;
-            const res = await fetch(url);
-            const geo = await res.json();
-            const a = geo.address || {};
-            const parts = [
-              a.suburb || a.neighbourhood || a.village || a.town || a.hamlet,
-              a.city || a.county || a.state_district,
-              a.state
-            ].filter(Boolean);
-            const placeName = parts.length ? parts.join(", ") : (geo.display_name || `${lat}, ${lon}`);
-            locInput.value = placeName;
-            st.textContent = `📍 ${placeName} (${lat}, ${lon})`;
-          } catch (err) {
-            st.textContent = `✅ Locked: ${lat}, ${lon} (area name unavailable offline)`;
-          }
-        },
-        () => { st.textContent = "GPS denied — please type your village/area name manually."; },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
-    }
 
     async function runAnalysis() {
       const btn = document.getElementById("analyzeBtn");
@@ -760,7 +767,9 @@
       } catch (err) {
         alert("Could not reach backend at http://127.0.0.1:8000. Make sure uvicorn is running.");
       } finally {
-        btn.disabled = false; btn.innerHTML = `🚀 Generate My AI Plan →`;
+        btn.disabled = false;
+        const lang = document.getElementById("language").value;
+        btn.textContent = (I18N[lang] || I18N.en).btnAnalyze;
       }
     }
 
@@ -800,61 +809,6 @@
     function shareWhatsApp() {
       if (!lastSummary) return;
       window.open(`https://wa.me/?text=${encodeURIComponent(lastSummary)}`, "_blank");
-    }
-    const I18N = {
-      en: {
-        p0Title: "Welcome to <span class='grad-1'>AgriSense</span> — Next-Gen Smart Farming.",
-        stepLabels: ["Welcome", "Season", "Water", "Soil & GPS", "AI Plan"],
-        chips: ["🌦️ Live Weather (Drag Me)", "🔬 Zero Fake Lab Data", "🗣️ Voice & EN/TE/HI", "📡 Drag Chips Anywhere"],
-        btnGps: "📍 Lock My Live GPS",
-        btnAnalyze: "🚀 Generate My AI Plan →",
-        locLabel: "Location / Village Name",
-        acresLabel: "Land Size (acres)",
-        soilLabel: "Simple Soil Clues (color, stickiness, drainage)",
-        photoLabel: "Optional Soil Photo (daylight surface shot)"
-      },
-      te: {
-        p0Title: "<span class='grad-1'>AgriSense</span> కు స్వాగతం — స్మార్ట్ వ్యవసాయంలోకి.",
-        stepLabels: ["స్వాగతం", "సీజన్", "నీరు", "మట్టి & GPS", "AI ప్లాన్"],
-        chips: ["🌦️ లైవ్ వాతావరణం (లాగండి)", "🔬 నకిలీ ల్యాబ్ డేటా లేదు", "🗣️ వాయిస్ & EN/TE/HI", "📡 చిప్స్ ఎక్కడికైనా లాగండి"],
-        btnGps: "📍 నా లైవ్ GPS లాక్ చేయండి",
-        btnAnalyze: "🚀 నా AI ప్లాన్ రూపొందించండి →",
-        locLabel: "ప్రాంతం / గ్రామం పేరు",
-        acresLabel: "భూమి విస్తీర్ణం (ఎకరాలు)",
-        soilLabel: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)",
-        photoLabel: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)"
-      },
-      hi: {
-        p0Title: "<span class='grad-1'>AgriSense</span> में आपका स्वागत है — स्मार्ट खेती की ओर।",
-        stepLabels: ["स्वागत", "मौसम", "पानी", "मिट्टी & GPS", "AI प्लान"],
-        chips: ["🌦️ लाइव मौसम (ड्रैग करें)", "🔬 कोई नकली लैब डेटा नहीं", "🗣️ वॉइस & EN/TE/HI", "📡 चिप्स कहीं भी ले जाएं"],
-        btnGps: "📍 मेरा लाइव GPS लॉक करें",
-        btnAnalyze: "🚀 मेरा AI प्लान बनाएं →",
-        locLabel: "स्थान / गांव का नाम",
-        acresLabel: "खेत का आकार (एकड़)",
-        soilLabel: "मिट्टी के संकेत (रंग, नमी, जल निकासी)",
-        photoLabel: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)"
-      }
-    };
-
-    function applyLang() {
-      const lang = document.getElementById("language").value;
-      const t = I18N[lang] || I18N.en;
-      document.getElementById("p0Title").innerHTML = t.p0Title;
-      document.querySelectorAll(".step-labels span").forEach((el, i) => { if (t.stepLabels[i]) el.textContent = t.stepLabels[i]; });
-      ["chip1", "chip2", "chip3", "chip4"].forEach((id, i) => { const el = document.getElementById(id); if (el && t.chips[i]) el.textContent = t.chips[i]; });
-      const locLbl = document.querySelector("label[for='location_name']");
-      const acresLbl = document.querySelector("label[for='acres']");
-      const soilLbl = document.querySelector("label[for='soil_clues']");
-      const photoLbl = document.querySelector("label[for='soil_image']");
-      const gpsBtn = document.querySelector("button[onclick='getGPS()']");
-      const analyzeBtn = document.getElementById("analyzeBtn");
-      if (locLbl) locLbl.textContent = t.locLabel;
-      if (acresLbl) acresLbl.textContent = t.acresLabel;
-      if (soilLbl) soilLbl.textContent = t.soilLabel;
-      if (photoLbl) photoLbl.textContent = t.photoLabel;
-      if (gpsBtn) gpsBtn.textContent = t.btnGps;
-      if (analyzeBtn && !analyzeBtn.disabled) analyzeBtn.textContent = t.btnAnalyze;
     }
   </script>
 </body>
