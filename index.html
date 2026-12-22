@@ -321,10 +321,136 @@
       color: var(--gold); font-size: 0.85rem; line-height: 1.5;
     }
     .muted { color: var(--muted); font-size: 0.82rem; }
+  
+    /* --- 3 FUTURISTIC ANIMATIONS --- */
+
+    /* Animation 1: Specular Cursor Spotlight on Glass Shells & Option Cards */
+    .shell, .opt-card {
+      --mx: 50%;
+      --my: 50%;
+    }
+    .shell::before, .opt-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mx) var(--my),
+        rgba(216, 200, 158, 0.14),
+        rgba(163, 189, 140, 0.06) 35%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 0;
+    }
+    .shell:hover::before, .opt-card:hover::before { opacity: 1; }
+    .shell > *, .opt-card > * { position: relative; z-index: 1; }
+
+    /* Animation 2: 3D Gyroscope Orbital Rings & Radar Pulse around Globe */
+    .core-stage {
+      position: relative;
+      width: min(410px, 84vw);
+      height: min(410px, 84vw);
+      margin: 8px auto 16px;
+      display: grid;
+      place-items: center;
+      perspective: 900px;
+    }
+    .core-stage #globeCanvas {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+    }
+    .gyro-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(216, 200, 158, 0.28);
+      box-shadow: 0 0 18px rgba(163, 189, 140, 0.15), inset 0 0 14px rgba(216, 200, 158, 0.08);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .ring-1 {
+      width: 96%; height: 96%;
+      border-color: rgba(163, 189, 140, 0.42);
+      animation: gyroSpin1 14s linear infinite;
+    }
+    .ring-2 {
+      width: 82%; height: 82%;
+      border-color: rgba(216, 200, 158, 0.38);
+      border-style: dashed;
+      animation: gyroSpin2 18s linear infinite reverse;
+    }
+    .ring-3 {
+      width: 106%; height: 106%;
+      border-color: rgba(242, 240, 230, 0.14);
+      animation: gyroSpin3 22s linear infinite;
+    }
+    .radar-pulse {
+      position: absolute;
+      width: 56%; height: 56%;
+      border-radius: 50%;
+      border: 1px solid rgba(163, 189, 140, 0.5);
+      animation: radarOut 3.4s ease-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .radar-pulse.p2 { animation-delay: 1.7s; }
+
+    @keyframes gyroSpin1 {
+      from { transform: rotateX(68deg) rotateY(18deg) rotateZ(0deg); }
+      to   { transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg); }
+    }
+    @keyframes gyroSpin2 {
+      from { transform: rotateX(-55deg) rotateY(42deg) rotateZ(0deg); }
+      to   { transform: rotateX(-55deg) rotateY(42deg) rotateZ(360deg); }
+    }
+    @keyframes gyroSpin3 {
+      from { transform: rotateX(78deg) rotateY(-25deg) rotateZ(0deg); }
+      to   { transform: rotateX(78deg) rotateY(-25deg) rotateZ(360deg); }
+    }
+    @keyframes radarOut {
+      0%   { transform: scale(0.85); opacity: 0.7; }
+      100% { transform: scale(1.95); opacity: 0; }
+    }
+
+    /* Animation 3: Futuristic Flowing 3D Topographic Horizon Grid */
+    .horizon-grid {
+      position: fixed;
+      left: -20%;
+      right: -20%;
+      bottom: -140px;
+      height: 55vh;
+      perspective: 420px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.42;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 15%, transparent 90%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 15%, transparent 90%);
+    }
+    .horizon-plane {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(163, 189, 140, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(216, 200, 158, 0.24) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: rotateX(72deg);
+      transform-origin: center bottom;
+      animation: gridFlow 7s linear infinite;
+    }
+    @keyframes gridFlow {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 56px; }
+    }
+
   </style>
 </head>
 <body>
   <canvas id="ambientCanvas"></canvas>
+  <div class="horizon-grid"><div class="horizon-plane"></div></div>
 
   <!-- Draggable 3D Frosted Glass Chips -->
   <div class="drag-chip" id="chip1"><i></i> Spray-Window Guard</div>
@@ -492,7 +618,14 @@
         <div class="eyebrow">Slide 5 of 6 • AI Weather & Soil Core</div>
         <h2>AgriSense understands <span class="serif-it">your next move.</span></h2>
         <p class="lead" style="margin:0 auto 10px;">Drag the 3D biosphere core below. When you are ready, run the live FastAPI analysis using Open-Meteo weather and Gemini 2.5 Flash.</p>
-        <canvas id="globeCanvas"></canvas>
+        <div class="core-stage">
+          <div class="radar-pulse"></div>
+          <div class="radar-pulse p2"></div>
+          <div class="gyro-ring ring-1"></div>
+          <div class="gyro-ring ring-2"></div>
+          <div class="gyro-ring ring-3"></div>
+          <canvas id="globeCanvas"></canvas>
+        </div>
         <div class="actions">
           <button class="btn-pill ghost" onclick="goSlide(3)">← Back</button>
           <button class="btn-pill" id="analyzeBtn" onclick="runAnalysis()">Generate My Field Plan →</button>
@@ -792,6 +925,16 @@
       if (!lastSummary) return;
       window.open(`https://wa.me/?text=${encodeURIComponent(lastSummary)}`, "_blank");
     }
+  
+    // Specular Cursor Spotlight tracking
+    document.querySelectorAll(".shell, .opt-card").forEach(el => {
+      el.addEventListener("pointermove", e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        el.style.setProperty("--my", `${e.clientY - r.top}px`);
+      });
+    });
+
   </script>
 </body>
 </html>
