@@ -664,24 +664,171 @@
       requestAnimationFrame(drawGlobe);
     })();
 
-    // Multi-language UI (EN / TE / HI)
+    // Multi-language UI (EN / TE / HI) — All Slides
     const I18N = {
-      en: { s0Eye: "For farmers who refuse to farm blind", s0Title: "Become the most <span class='serif-it'>aware</span> grower on your land.", s0Sub: "Every choice transforms the mood, weather, and playable animations across the entire guide — from falling rain and sunlit heat to water wells and a 3D biosphere core.", btnStart: "Begin Interactive Scan →", lblLoc: "Location / Area Name", lblAcres: "Land Size (acres)", lblSoil: "Simple Soil Clues (color, stickiness, drainage)", lblPhoto: "Optional Soil Photo (daylight surface shot)", btnGps: "Lock Live GPS", btnAnalyze: "Generate Field Plan →" },
-      te: { s0Eye: "తెలివైన వ్యవసాయం కోరుకునే రైతుల కోసం", s0Title: "మీ భూమిపై అత్యంత <span class='serif-it'>అవగాహన</span> గల రైతుగా మారండి.", s0Sub: "ప్రతి ఎంపిక వాతావరణం, వర్షం, ఎండ, బావి మరియు నీటి అలల యానిమేషన్‌లను వెంటనే మారుస్తుంది.", btnStart: "ప్రారంభించండి →", lblLoc: "ప్రాంతం / గ్రామం పేరు", lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)", lblSoil: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)", lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)", btnGps: "లైవ్ GPS లాక్ చేయండి", btnAnalyze: "పంట ప్రణాళిక రూపొందించండి →" },
-      hi: { s0Eye: "समझदारी से खेती करने वाले किसानों के लिए", s0Title: "अपनी ज़मीन के सबसे <span class='serif-it'>जागरूक</span> किसान बनें।", s0Sub: "हर विकल्प बारिश, धूप, कोहरा, बोरवेल और पानी की लहरों के एनिमेशन को तुरंत बदल देता है।", btnStart: "स्कैन शुरू करें →", lblLoc: "स्थान / क्षेत्र का नाम", lblAcres: "खेत का आकार (एकड़)", lblSoil: "मिट्टी के संकेत (रंग, नमी, जल निकासी)", lblPhoto: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)", btnGps: "लाइव GPS लॉक करें", btnAnalyze: "खेत की योजना बनाएं →" }
+      en: {
+        labels: ["Crops", "Season", "Water", "GPS Radar", "3D Core", "Plan"],
+        s0Eye: "For farmers who refuse to farm blind",
+        s0Title: "Become the most <span class='serif-it'>aware</span> grower on your land.",
+        s0Sub: "Every choice transforms the mood, weather, and playable animations across the entire guide — from falling rain and sunlit heat to water wells and a 3D biosphere core.",
+        btnStart: "Begin Interactive Scan →",
+        s1Eye: "Slide 2 of 6 • Live Weather Engine",
+        s1Title: "Choose your <span class='serif-it'>growing season.</span>",
+        s2Eye: "Slide 3 of 6 • Playable Water Engine",
+        s2Title: "Select your <span class='serif-it'>water source.</span>",
+        s3Eye: "Slide 4 of 6 • Field Telemetry",
+        s3Title: "Add soil clues & <span class='serif-it'>live GPS.</span>",
+        s4Eye: "Slide 5 of 6 • AI Weather & Soil Core",
+        s4Title: "AgriSense understands <span class='serif-it'>your next move.</span>",
+        s4Sub: "Fling or drag the 3D biosphere core inside its orbital rings, then run the live FastAPI analysis.",
+        lblLoc: "Location / Area Name",
+        lblAcres: "Land Size (acres)",
+        lblSoil: "Simple Soil Clues (color, stickiness, drainage)",
+        soilPh: "e.g., red loamy, drains quickly after rain",
+        lblPhoto: "Optional Soil Photo (daylight surface shot)",
+        btnGps: "Lock Live GPS",
+        gpsWait: "Waiting for signal…",
+        gpsHint: "Click Lock Live GPS below",
+        btnBack: "← Back",
+        btnNextWater: "Next: Water Source →",
+        btnNextGps: "Next: GPS Radar →",
+        btnNextCore: "Next: 3D Core →",
+        btnAnalyze: "Generate Field Plan →",
+        opts: {
+          "Kharif (Monsoon)": ["Kharif (Monsoon)", "Rainy season (June–Oct). Live rain streaks & cool monsoon tone."],
+          "Rabi (Post-monsoon)": ["Rabi (Post-monsoon)", "Cool months (Nov–Mar). Drifting morning mist & slate tone."],
+          "Zaid (Summer)": ["Zaid (Summer)", "Hot months (Mar–Jun). Glowing sun rays, rising heat motes & warm gold tone."],
+          "Rain-fed": ["Rain-fed", "Falling rain droplets creating soft ripples."],
+          "Borewell": ["Borewell", "Pulsing well stream rising from the center."],
+          "Canal / Tank": ["Canal / Tank", "Flowing horizontal current lines across the surface."],
+          "Drip / Limited": ["Drip / Limited", "Steady precision drops landing at intervals."]
+        }
+      },
+      te: {
+        labels: ["పంటలు", "సీజన్", "నీరు", "GPS రాడార్", "3D కోర్", "ప్రణాళిక"],
+        s0Eye: "తెలివైన వ్యవసాయం కోరుకునే రైతుల కోసం",
+        s0Title: "మీ భూమిపై అత్యంత <span class='serif-it'>అవగాహన</span> గల రైతుగా మారండి.",
+        s0Sub: "ప్రతి ఎంపిక వాతావరణం, వర్షం, ఎండ, బావి మరియు నీటి అలల యానిమేషన్‌లను వెంటనే మారుస్తుంది.",
+        btnStart: "ప్రారంభించండి →",
+        s1Eye: "స్లైడ్ 2 / 6 • లైవ్ వాతావరణ ఇంజిన్",
+        s1Title: "మీ <span class='serif-it'>పంట సీజన్‌ను</span> ఎంచుకోండి.",
+        s2Eye: "స్లైడ్ 3 / 6 • నీటి వనరుల ఇంజిన్",
+        s2Title: "మీ <span class='serif-it'>నీటి వనరును</span> ఎంచుకోండి.",
+        s3Eye: "స్లైడ్ 4 / 6 • పొలం సమాచారం",
+        s3Title: "మట్టి సూచనలు & <span class='serif-it'>లైవ్ GPS.</span>",
+        s4Eye: "స్లైడ్ 5 / 6 • AI వాతావరణ & మట్టి కోర్",
+        s4Title: "అగ్రిసెన్స్ మీ <span class='serif-it'>తదుపరి అడుగును</span> అర్థం చేసుకుంటుంది.",
+        s4Sub: "3D బయోస్పియర్ కోర్‌ను తిప్పండి, ఆపై లైవ్ AI విశ్లేషణను ప్రారంభించండి.",
+        lblLoc: "ప్రాంతం / గ్రామం పేరు",
+        lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)",
+        lblSoil: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)",
+        soilPh: "ఉదా: ఎర్ర నేల, వర్షం తర్వాత త్వరగా నీరు పోతుంది",
+        lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)",
+        btnGps: "లైవ్ GPS లాక్ చేయండి",
+        gpsWait: "సిగ్నల్ కోసం వేచి ఉంది…",
+        gpsHint: "క్రింద ఉన్న లైవ్ GPS లాక్ బటన్‌ను నొక్కండి",
+        btnBack: "← వెనుకకు",
+        btnNextWater: "తదుపరి: నీటి వనరు →",
+        btnNextGps: "తదుపరి: GPS రాడార్ →",
+        btnNextCore: "తదుపరి: 3D కోర్ →",
+        btnAnalyze: "పంట ప్రణాళిక రూపొందించండి →",
+        opts: {
+          "Kharif (Monsoon)": ["ఖరీఫ్ (వర్షాకాలం)", "వర్షాకాలం (జూన్–అక్టోబర్). లైవ్ వర్షం మరియు చల్లని వాతావరణం."],
+          "Rabi (Post-monsoon)": ["రబీ (శీతాకాలం)", "చల్లని నెలలు (నవంబర్–మార్చి). ఉదయపు మంచు వాతావరణం."],
+          "Zaid (Summer)": ["జైద్ (వేసవి)", "వేడి నెలలు (మార్చి–జూన్). ఎండ మరియు వెచ్చని బంగారు రంగు."],
+          "Rain-fed": ["వర్షాధారం", "వర్షపు చినుకులు మరియు మృదువైన నీటి అలలు."],
+          "Borewell": ["బోర్‌వెల్", "మధ్య నుండి ఉబికివచ్చే బోర్‌వెల్ నీటి ధార."],
+          "Canal / Tank": ["కాలువ / చెరువు", "నీటి ఉపరితలంపై ప్రవహించే కాలువ అలలు."],
+          "Drip / Limited": ["డ్రిప్ / పరిమితం", "నిర్దిష్ట విరామాలలో పడే నీటి బిందువులు."]
+        }
+      },
+      hi: {
+        labels: ["फसलें", "मौसम", "पानी", "GPS रडार", "3D कोर", "योजना"],
+        s0Eye: "समझदारी से खेती करने वाले किसानों के लिए",
+        s0Title: "अपनी ज़मीन के सबसे <span class='serif-it'>जागरूक</span> किसान बनें।",
+        s0Sub: "हर विकल्प बारिश, धूप, कोहरा, बोरवेल और पानी की लहरों के एनिमेशन को तुरंत बदल देता है।",
+        btnStart: "स्कैन शुरू करें →",
+        s1Eye: "स्लाइड 2 / 6 • लाइव मौसम इंजन",
+        s1Title: "अपना <span class='serif-it'>फसल मौसम</span> चुनें।",
+        s2Eye: "स्लाइड 3 / 6 • जल स्रोत इंजन",
+        s2Title: "अपना <span class='serif-it'>जल स्रोत</span> चुनें।",
+        s3Eye: "स्लाइड 4 / 6 • खेत का डेटा",
+        s3Title: "मिट्टी के संकेत और <span class='serif-it'>लाइव GPS.</span>",
+        s4Eye: "स्लाइड 5 / 6 • AI मौसम और मिट्टी कोर",
+        s4Title: "एग्रीसेंस आपका <span class='serif-it'>अगला कदम</span> समझता है।",
+        s4Sub: "3D बायोस्फीयर कोर को घुमाएं, फिर लाइव AI विश्लेषण चलाएं।",
+        lblLoc: "स्थान / क्षेत्र का नाम",
+        lblAcres: "खेत का आकार (एकड़)",
+        lblSoil: "मिट्टी के संकेत (रंग, नमी, जल निकासी)",
+        soilPh: "उदा: लाल दोमट, बारिश के बाद पानी जल्दी निकल जाता है",
+        lblPhoto: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)",
+        btnGps: "लाइव GPS लॉक करें",
+        gpsWait: "सिग्नल की प्रतीक्षा में…",
+        gpsHint: "नीचे लाइव GPS लॉक पर क्लिक करें",
+        btnBack: "← पीछे",
+        btnNextWater: "आगे: जल स्रोत →",
+        btnNextGps: "आगे: GPS रडार →",
+        btnNextCore: "आगे: 3D कोर →",
+        btnAnalyze: "खेत की योजना बनाएं →",
+        opts: {
+          "Kharif (Monsoon)": ["खरीफ (मानसून)", "बारिश का मौसम (जून–अक्टूबर)। लाइव बारिश और ठंडा मानसून।"],
+          "Rabi (Post-monsoon)": ["रबी (सर्दी)", "ठंडे महीने (नवंबर–मार्च)। सुबह की धुंध और शांत मौसम।"],
+          "Zaid (Summer)": ["जायद (गर्मी)", "गर्म महीने (मार्च–जून)। तेज धूप और गर्म सुनहरा रंग।"],
+          "Rain-fed": ["वर्षा आधारित", "गिरती हुई बारिश की बूंदें और हल्की लहरें।"],
+          "Borewell": ["बोरवेल", "केंद्र से उठती हुई बोरवेल पानी की धारा।"],
+          "Canal / Tank": ["नहर / तालाब", "सतह पर बहती हुई क्षैतिज पानी की धाराएं।"],
+          "Drip / Limited": ["ड्रिप / सीमित", "नियमित अंतराल पर गिरती हुई सटीक बूंदें।"]
+        }
+      }
     };
+
     function applyLang() {
       const t = I18N[document.getElementById("language").value] || I18N.en;
+      // Progress labels
+      document.querySelectorAll(".progress-wrap .labels span").forEach((el, i) => {
+        if (t.labels[i]) el.textContent = t.labels[i];
+      });
+      // Slide 1
       document.getElementById("s0Eye").textContent = t.s0Eye;
       document.getElementById("s0Title").innerHTML = t.s0Title;
       document.getElementById("s0Sub").textContent = t.s0Sub;
       document.getElementById("btnStart").textContent = t.btnStart;
+      // Slides 2–5 eyebrows & headings
+      const set = (sel, txt, isHtml) => {
+        const el = document.querySelector(sel);
+        if (el) el[isHtml ? "innerHTML" : "textContent"] = txt;
+      };
+      set("#slide-1 .eyebrow", t.s1Eye); set("#slide-1 h2", t.s1Title, true);
+      set("#slide-2 .eyebrow", t.s2Eye); set("#slide-2 h2", t.s2Title, true);
+      set("#slide-3 .eyebrow", t.s3Eye); set("#slide-3 h2", t.s3Title, true);
+      set("#slide-4 .eyebrow", t.s4Eye); set("#slide-4 h2", t.s4Title, true);
+      set("#slide-4 .sub", t.s4Sub);
+      // Slide 4 form
       document.getElementById("lblLoc").textContent = t.lblLoc;
       document.getElementById("lblAcres").textContent = t.lblAcres;
       document.getElementById("lblSoil").textContent = t.lblSoil;
+      document.getElementById("soil_clues").placeholder = t.soilPh;
       document.getElementById("lblPhoto").textContent = t.lblPhoto;
       document.getElementById("btnGps").textContent = t.btnGps;
-      const ab = document.getElementById("analyzeBtn"); if (ab && !ab.disabled) ab.textContent = t.btnAnalyze;
+      if (document.getElementById("lat").value === "") {
+        document.getElementById("gpsPlace").textContent = t.gpsWait;
+        document.getElementById("gpsCoords").textContent = t.gpsHint;
+      }
+      // Option cards on Slides 2 & 3
+      document.querySelectorAll(".opt[data-val]").forEach(card => {
+        const val = card.getAttribute("data-val");
+        if (t.opts[val]) {
+          const h3 = card.querySelector("h3"), p = card.querySelector("p");
+          if (h3) h3.textContent = t.opts[val][0];
+          if (p) p.textContent = t.opts[val][1];
+        }
+      });
+      // Navigation buttons
+      document.querySelectorAll(".actions .btn.ghost").forEach(b => b.textContent = t.btnBack);
+      set("#slide-1 .actions .btn:not(.ghost)", t.btnNextWater);
+      set("#slide-2 .actions .btn:not(.ghost)", t.btnNextGps);
+      set("#slide-3 .actions .btn:not(.ghost)", t.btnNextCore);
+      document.getElementById("analyzeBtn").textContent = t.btnAnalyze;
     }
 
     // Live GPS + IP Fallback -> Area Name + Open-Meteo Temperature
@@ -752,7 +899,7 @@
         const data = await (await fetch(API_URL, { method: "POST", body: fd })).json();
         renderResults(data); goSlide(5);
       } catch {
-        alert("Could not reach backend at http://127.0.0.1:8000. Make sure uvicorn is running.");
+        alert("Backend is waking up on Render (takes ~50s on free tier). Please tap Generate Field Plan again.");
       } finally {
         btn.disabled = false; btn.textContent = (I18N[document.getElementById("language").value] || I18N.en).btnAnalyze;
       }
