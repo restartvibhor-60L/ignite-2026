@@ -5,21 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AgriSense — AI Farming Guide</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0b1f15" />
+  <meta name="theme-color" content="#06110b" />
   <style>
     :root {
-      --bg-dark: #06110b;
-      --bg-mid: #0c2116;
-      --glass: rgba(16, 38, 26, 0.72);
-      --glass-border: rgba(94, 234, 155, 0.2);
+      --bg-dark: #050d09;
+      --bg-mid: #0b2015;
+      --glass: rgba(14, 34, 23, 0.72);
+      --glass-border: rgba(74, 222, 128, 0.22);
       --emerald: #22c55e;
       --emerald-bright: #4ade80;
-      --emerald-dark: #15803d;
-      --emerald-deep: #0f5228;
+      --emerald-deep: #0b4622;
       --amber: #f59e0b;
       --danger: #ef4444;
       --text: #ecfdf5;
-      --muted: #9ab5a5;
+      --muted: #97b5a3;
     }
 
     * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -29,23 +28,39 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        radial-gradient(circle at 12% 18%, rgba(34, 197, 94, 0.22), transparent 36%),
-        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.16), transparent 40%),
-        linear-gradient(160deg, var(--bg-dark), var(--bg-mid) 55%, #050c08);
+        radial-gradient(circle at 15% 15%, rgba(34, 197, 94, 0.24), transparent 36%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.18), transparent 40%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-mid) 55%, #040a07);
       background-attachment: fixed;
-      padding-bottom: 60px;
+      padding-bottom: 70px;
       overflow-x: hidden;
     }
 
-    /* Ambient floating grid */
+    /* Animated 3D ambient orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 320px; height: 320px; background: #16a34a; top: -60px; left: -60px; }
+    .orb-2 { width: 280px; height: 280px; background: #10b981; bottom: -40px; right: -40px; animation-delay: -5s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, 35px) scale(1.15); }
+    }
+
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(rgba(74, 222, 128, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(74, 222, 128, 0.04) 1px, transparent 1px);
-      background-size: 42px 42px;
+        linear-gradient(rgba(74, 222, 128, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(74, 222, 128, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
       pointer-events: none;
       z-index: 0;
     }
@@ -53,85 +68,133 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(6, 17, 11, 0.78);
+      z-index: 30;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(5, 13, 9, 0.82);
       border-bottom: 1px solid var(--glass-border);
-      padding: 14px 22px;
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .logo-3d {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 1.35rem;
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
       background: linear-gradient(145deg, #22c55e, #0f5228);
-      box-shadow: 0 6px 0 #0a361b, 0 12px 24px rgba(34, 197, 94, 0.35), inset 0 1px 1px rgba(255,255,255,0.45);
-      transform: perspective(400px) rotateX(8deg);
+      box-shadow: 0 5px 0 #082d16, 0 12px 24px rgba(34, 197, 94, 0.4), inset 0 1px 1px rgba(255,255,255,0.5);
+      animation: bobLogo 3.5s ease-in-out infinite;
+    }
+    @keyframes bobLogo {
+      0%, 100% { transform: perspective(400px) rotateX(8deg) translateY(0); }
+      50% { transform: perspective(400px) rotateX(12deg) translateY(-3px); }
     }
     header h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em;
       background: linear-gradient(90deg, #fff, #86efac);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    header p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); }
+    header p { margin: 1px 0 0; font-size: 0.74rem; color: var(--muted); }
 
     select#language {
-      width: auto;
-      padding: 8px 14px;
-      border-radius: 10px;
+      width: auto; padding: 8px 12px; border-radius: 10px;
       border: 1px solid var(--glass-border);
-      background: rgba(12, 33, 22, 0.9);
-      color: var(--text);
-      font-weight: 600;
+      background: rgba(11, 32, 21, 0.95); color: var(--text);
+      font-weight: 600; cursor: pointer;
+    }
+
+    /* Slide Navigation Bar */
+    .slide-nav {
+      position: relative;
+      z-index: 2;
+      max-width: 900px;
+      margin: 18px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      border: 1px solid var(--glass-border);
+      background: rgba(11, 32, 21, 0.75);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 0 #07190f, 0 8px 18px rgba(0,0,0,0.35);
+      transition: all 0.16s ease;
+    }
+    .nav-pill:hover { color: #fff; transform: translateY(-2px); border-color: var(--emerald-bright); }
+    .nav-pill:active { transform: translateY(3px); box-shadow: 0 1px 0 #07190f; }
+    .nav-pill.active {
+      color: #03150a;
+      background: linear-gradient(180deg, #4ade80, #22c55e);
+      border-color: #86efac;
+      box-shadow: 0 4px 0 var(--emerald-deep), 0 10px 24px rgba(34, 197, 94, 0.4);
     }
 
     main {
       position: relative;
       z-index: 1;
-      max-width: 860px;
-      margin: 26px auto;
+      max-width: 900px;
+      margin: 22px auto;
       padding: 0 16px;
-      display: grid;
-      gap: 22px;
-      perspective: 1200px;
+      perspective: 1400px;
     }
 
-    .hero {
+    /* 3D Slide Panels */
+    .slide-panel {
+      display: none;
+      transform-origin: center top;
+      animation: slideEnter3D 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .slide-panel.active { display: grid; gap: 20px; }
+    @keyframes slideEnter3D {
+      0% { opacity: 0; transform: perspective(1200px) rotateX(10deg) translateY(28px) scale(0.96); }
+      100% { opacity: 1; transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1); }
+    }
+
+    /* 3D Glass Card */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      border-color: rgba(74, 222, 128, 0.48);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(34, 197, 94, 0.14);
+    }
+    .card h2 {
+      margin: 0 0 14px; font-size: 1.2rem; color: var(--emerald-bright);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .hero-box {
       text-align: center;
-      padding: 12px 8px 4px;
+      padding: 36px 24px;
+      background: linear-gradient(145deg, rgba(16, 44, 29, 0.85), rgba(7, 20, 13, 0.85));
     }
     .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--emerald-bright);
-      background: rgba(34, 197, 94, 0.12);
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; color: var(--emerald-bright);
+      background: rgba(34, 197, 94, 0.14);
       border: 1px solid rgba(74, 222, 128, 0.35);
-      box-shadow: 0 0 20px rgba(34, 197, 94, 0.18);
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
     .pulse-dot {
       width: 8px; height: 8px; border-radius: 50%;
@@ -141,227 +204,118 @@
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.45); opacity: 0.5; }
+      50% { transform: scale(1.5); opacity: 0.45; }
     }
-    .hero h2 {
-      margin: 0;
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
-      font-weight: 800;
+    .hero-box h2 {
+      justify-content: center;
+      font-size: clamp(1.8rem, 4.5vw, 2.7rem);
+      color: #fff;
       letter-spacing: -0.03em;
-      color: #fff;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      margin: 0;
     }
-    .hero p {
-      margin: 8px auto 0;
-      max-width: 560px;
-      color: var(--muted);
-      font-size: 0.94rem;
-      line-height: 1.5;
-    }
-
-    /* 3D Glass Card */
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow:
-        0 20px 45px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-    .card:hover {
-      border-color: rgba(74, 222, 128, 0.45);
-      box-shadow:
-        0 24px 55px rgba(0, 0, 0, 0.6),
-        0 0 28px rgba(34, 197, 94, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    }
-    .card h2 {
-      margin: 0 0 16px;
-      font-size: 1.12rem;
-      color: var(--emerald-bright);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      letter-spacing: -0.01em;
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #bbf7d0;
-      margin: 12px 0 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    input, select, textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid rgba(94, 234, 155, 0.22);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      color: #fff;
-      background: rgba(5, 14, 9, 0.8);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--emerald-bright);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22), inset 0 2px 6px rgba(0, 0, 0, 0.45);
-    }
-    input[type="file"] {
-      padding: 10px;
-      border-style: dashed;
-      cursor: pointer;
+    .hero-box p {
+      max-width: 600px; margin: 12px auto 22px; color: var(--muted); line-height: 1.6;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    @media (max-width: 700px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
       .metrics-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
+    .feature-3d {
+      background: rgba(5, 14, 9, 0.72);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .feature-3d:hover { transform: translateY(-6px) scale(1.02); border-color: var(--emerald-bright); }
+    .feature-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .feature-3d h3 { margin: 0 0 6px; font-size: 1rem; color: #fff; }
+    .feature-3d p { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+
     .metric-tile {
-      background: rgba(5, 14, 9, 0.68);
+      background: rgba(5, 14, 9, 0.7);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
       padding: 12px;
       text-align: center;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
       transition: transform 0.18s ease;
     }
-    .metric-tile:hover { transform: translateY(-4px) scale(1.03); }
+    .metric-tile:hover { transform: translateY(-4px) scale(1.04); }
     .metric-val { font-size: 1.28rem; font-weight: 800; color: #fff; }
     .metric-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
 
+    label {
+      display: block; font-size: 0.8rem; font-weight: 700; color: #bbf7d0;
+      margin: 12px 0 6px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    input, select, textarea {
+      width: 100%; padding: 12px 14px;
+      border: 1px solid rgba(94, 234, 155, 0.22);
+      border-radius: 12px; font-size: 0.95rem;
+      color: #fff; background: rgba(5, 14, 9, 0.85);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--emerald-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+    }
+    input[type="file"] { padding: 10px; border-style: dashed; cursor: pointer; }
+
     /* Tactile 3D Buttons */
     .btn-3d {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 13px 22px;
-      border: none;
-      border-radius: 14px;
-      font-size: 0.96rem;
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      color: #03150a;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border: none; border-radius: 14px;
+      font-size: 0.96rem; font-weight: 800; color: #03150a;
       background: linear-gradient(180deg, #4ade80, #22c55e);
-      box-shadow:
-        0 6px 0 var(--emerald-deep),
-        0 14px 26px rgba(34, 197, 94, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.65);
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 6px 0 var(--emerald-deep), 0 14px 26px rgba(34, 197, 94, 0.35), inset 0 1px 0 rgba(255,255,255,0.65);
+      cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
     }
-    .btn-3d:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-      box-shadow:
-        0 8px 0 var(--emerald-deep),
-        0 18px 32px rgba(34, 197, 94, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    }
-    .btn-3d:active {
-      transform: translateY(5px);
-      box-shadow:
-        0 1px 0 var(--emerald-deep),
-        0 4px 10px rgba(34, 197, 94, 0.25);
-    }
-    .btn-3d:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: translateY(2px);
-    }
-
+    .btn-3d:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .btn-3d:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--emerald-deep); }
+    .btn-3d:disabled { opacity: 0.7; cursor: not-allowed; }
     .btn-3d.secondary {
       color: #dcfce7;
       background: linear-gradient(180deg, #1b3f2b, #102a1c);
       border: 1px solid rgba(74, 222, 128, 0.32);
-      box-shadow:
-        0 5px 0 #07160e,
-        0 10px 20px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      box-shadow: 0 5px 0 #07160e, 0 10px 20px rgba(0,0,0,0.45);
     }
-    .btn-3d.secondary:hover {
-      box-shadow:
-        0 7px 0 #07160e,
-        0 14px 26px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    .btn-3d.secondary:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #07160e;
-    }
+    .btn-3d.secondary:active { transform: translateY(4px); box-shadow: 0 1px 0 #07160e; }
 
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; justify-content: center; }
+    .row-left { justify-content: flex-start; }
+
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      display: inline-flex; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
     }
     .safe { background: rgba(34, 197, 94, 0.22); color: #86efac; border: 1px solid #22c55e; }
     .caution { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid #f59e0b; }
     .wait, .unknown { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
 
     .note {
-      background: rgba(245, 158, 11, 0.12);
-      color: #fde68a;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-left: 4px solid #f59e0b;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      margin-top: 12px;
-      line-height: 1.45;
+      background: rgba(245, 158, 11, 0.12); color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35); border-left: 4px solid #f59e0b;
+      padding: 12px 14px; border-radius: 12px; font-size: 0.86rem; margin-top: 12px; line-height: 1.45;
     }
-
     .step {
-      padding: 13px 15px;
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      margin-bottom: 10px;
-      background: rgba(5, 14, 9, 0.58);
-      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+      padding: 13px 15px; border: 1px solid var(--glass-border); border-radius: 14px;
+      margin-bottom: 10px; background: rgba(5, 14, 9, 0.6);
       transition: transform 0.18s ease, border-color 0.2s ease;
     }
-    .step:hover {
-      transform: translateX(6px);
-      border-color: rgba(74, 222, 128, 0.5);
-    }
-
+    .step:hover { transform: translateX(6px); border-color: var(--emerald-bright); }
     .muted { color: var(--muted); font-size: 0.82rem; }
     #preview {
-      max-width: 100%;
-      max-height: 200px;
-      border-radius: 14px;
-      margin-top: 10px;
-      display: none;
-      border: 2px solid var(--glass-border);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+      max-width: 100%; max-height: 200px; border-radius: 14px;
+      margin-top: 10px; display: none; border: 2px solid var(--glass-border);
     }
-    #results { display: none; animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(22px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    #results { display: none; }
     .spinner {
       width: 16px; height: 16px; border: 2.5px solid rgba(3,21,10,0.3);
       border-top-color: #03150a; border-radius: 50%; animation: spin 0.7s linear infinite;
@@ -370,6 +324,9 @@
   </style>
 </head>
 <body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
   <header>
     <div class="brand">
       <div class="logo-3d">🌱</div>
@@ -385,90 +342,177 @@
     </select>
   </header>
 
+  <!-- 3D Slide Tabs -->
+  <nav class="slide-nav">
+    <button class="nav-pill active" onclick="goSlide('overview', this)">✨ Overview</button>
+    <button class="nav-pill" onclick="goSlide('scanner', this)">📡 Live Scanner</button>
+    <button class="nav-pill" onclick="goSlide('how', this)">⚙️ How It Works</button>
+    <button class="nav-pill" onclick="goSlide('trust', this)">🛡️ Trust & Safety</button>
+  </nav>
+
   <main>
-    <div class="hero">
-      <div class="hero-pill"><span class="pulse-dot"></span> Live Open-Meteo + Gemini Vision</div>
-      <h2 id="heroTitle">Smart Soil & Spray-Window Assistant</h2>
-      <p id="heroSub">Upload a surface soil photo, lock your GPS, and get an honest, weather-aware farming plan—without fake lab numbers.</p>
-    </div>
-
-    <div class="card tilt-card">
-      <h2 id="sec1">📍 1. Field Details & Soil Photo</h2>
-      <form id="farmForm">
-        <div class="grid-2">
-          <div>
-            <label for="location_name" id="lblLoc">Location / Village</label>
-            <input id="location_name" value="My Farm" required />
-          </div>
-          <div>
-            <label for="season" id="lblSeason">Season</label>
-            <select id="season">
-              <option>Kharif (Monsoon)</option>
-              <option>Rabi (Post-monsoon)</option>
-              <option>Zaid (Summer)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="acres" id="lblAcres">Land Size (acres)</label>
-            <input id="acres" type="number" step="0.1" min="0.1" value="1.0" required />
-          </div>
-          <div>
-            <label for="water_source" id="lblWater">Water Source</label>
-            <select id="water_source">
-              <option>Rain-fed</option>
-              <option>Borewell</option>
-              <option>Canal / Tank</option>
-              <option>Drip / Limited</option>
-            </select>
-          </div>
-        </div>
-
-        <label for="soil_clues" id="lblClues">Simple Soil Clues (color, stickiness, drainage)</label>
-        <input id="soil_clues" placeholder="e.g., red loamy, drains quickly after rain" />
-
-        <label for="soil_image" id="lblPhoto">Soil Photo (optional — surface clues only)</label>
-        <input id="soil_image" type="file" accept="image/*" capture="environment" />
-        <img id="preview" alt="Soil preview" />
-
-        <input type="hidden" id="lat" />
-        <input type="hidden" id="lon" />
-
+    <!-- SLIDE 1: OVERVIEW -->
+    <section id="slide-overview" class="slide-panel active">
+      <div class="card hero-box tilt-card">
+        <div class="hero-pill"><span class="pulse-dot"></span> Live Open-Meteo + Gemini Vision</div>
+        <h2 id="heroTitle">Smart Soil & Spray-Window Assistant</h2>
+        <p id="heroSub">Upload a surface soil photo, lock your GPS, and get an honest, weather-aware farming plan—without fake lab numbers.</p>
         <div class="row">
-          <button type="button" class="btn-3d secondary" onclick="getGPS()">📡 <span id="btnGps">Use My GPS</span></button>
-          <span id="gpsStatus" class="muted">GPS not set yet</span>
+          <button class="btn-3d" onclick="jumpToScanner()">🚀 Launch Live Scanner</button>
+          <button class="btn-3d secondary" onclick="jumpToTab('how')">See How It Works →</button>
         </div>
+      </div>
 
-        <div class="row">
-          <button type="submit" class="btn-3d" id="submitBtn" style="width:100%;">
-            🚀 <span id="btnAnalyze">Analyze Field & Build Plan</span>
-          </button>
+      <div class="grid-3">
+        <div class="feature-3d">
+          <div class="feature-icon">🌦️</div>
+          <h3>Spray-Window Guard</h3>
+          <p>Pulls live Open-Meteo rain, wind, and humidity to label spraying SAFE, CAUTION, or WAIT.</p>
         </div>
-      </form>
-    </div>
+        <div class="feature-3d">
+          <div class="feature-icon">🔬</div>
+          <h3>Zero Fake Lab Data</h3>
+          <p>Photos give surface clues only. No invented pH, NPK, or risky chemical dosages.</p>
+        </div>
+        <div class="feature-3d">
+          <div class="feature-icon">🗣️</div>
+          <h3>Voice & Local Ready</h3>
+          <p>Built for mobile with EN/TE/HI labels, Read Aloud speech, and WhatsApp sharing.</p>
+        </div>
+      </div>
+    </section>
 
-    <div id="results">
+    <!-- SLIDE 2: LIVE SCANNER -->
+    <section id="slide-scanner" class="slide-panel">
       <div class="card tilt-card">
-        <h2 id="sec2">🌦️ 2. Live Weather & Spray-Window Guard</h2>
-        <div id="weatherBox"></div>
+        <h2 id="sec1">📍 1. Field Details & Soil Photo</h2>
+        <form id="farmForm">
+          <div class="grid-2">
+            <div>
+              <label for="location_name" id="lblLoc">Location / Village</label>
+              <input id="location_name" value="My Farm" required />
+            </div>
+            <div>
+              <label for="season" id="lblSeason">Season</label>
+              <select id="season">
+                <option>Kharif (Monsoon)</option>
+                <option>Rabi (Post-monsoon)</option>
+                <option>Zaid (Summer)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="acres" id="lblAcres">Land Size (acres)</label>
+              <input id="acres" type="number" step="0.1" min="0.1" value="1.0" required />
+            </div>
+            <div>
+              <label for="water_source" id="lblWater">Water Source</label>
+              <select id="water_source">
+                <option>Rain-fed</option>
+                <option>Borewell</option>
+                <option>Canal / Tank</option>
+                <option>Drip / Limited</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="soil_clues" id="lblClues">Simple Soil Clues (color, stickiness, drainage)</label>
+          <input id="soil_clues" placeholder="e.g., red loamy, drains quickly after rain" />
+
+          <label for="soil_image" id="lblPhoto">Soil Photo (optional — surface clues only)</label>
+          <input id="soil_image" type="file" accept="image/*" capture="environment" />
+          <img id="preview" alt="Soil preview" />
+
+          <input type="hidden" id="lat" />
+          <input type="hidden" id="lon" />
+
+          <div class="row row-left">
+            <button type="button" class="btn-3d secondary" onclick="getGPS()">📡 <span id="btnGps">Use My GPS</span></button>
+            <span id="gpsStatus" class="muted">GPS not set yet</span>
+          </div>
+
+          <div class="row">
+            <button type="submit" class="btn-3d" id="submitBtn" style="width:100%;">
+              🚀 <span id="btnAnalyze">Analyze Field & Build Plan</span>
+            </button>
+          </div>
+        </form>
       </div>
 
-      <div class="card tilt-card" style="margin-top:20px;">
-        <h2 id="sec3">🌾 3. Estimated Soil Profile & Crop Plan</h2>
-        <div id="analysisBox"></div>
-        <div class="row">
-          <button type="button" class="btn-3d secondary" onclick="readAloud()">🔊 Read Aloud</button>
-          <button type="button" class="btn-3d secondary" onclick="shareWhatsApp()">💬 Share on WhatsApp</button>
+      <div id="results">
+        <div class="card tilt-card">
+          <h2>🌦️ 2. Live Weather & Spray-Window Guard</h2>
+          <div id="weatherBox"></div>
+        </div>
+
+        <div class="card tilt-card" style="margin-top:18px;">
+          <h2>🌾 3. Estimated Soil Profile & Crop Plan</h2>
+          <div id="analysisBox"></div>
+          <div class="row row-left">
+            <button type="button" class="btn-3d secondary" onclick="readAloud()">🔊 Read Aloud</button>
+            <button type="button" class="btn-3d secondary" onclick="shareWhatsApp()">💬 Share on WhatsApp</button>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- SLIDE 3: HOW IT WORKS -->
+    <section id="slide-how" class="slide-panel">
+      <div class="card tilt-card">
+        <h2>⚙️ How AgriSense Works Under the Hood</h2>
+        <div class="step"><strong>Step 1 — Field Capture:</strong> Farmer adds village, season, acres, water source, GPS, and an optional daylight soil photo.</div>
+        <div class="step"><strong>Step 2 — Live Weather Guard:</strong> FastAPI queries the live Open-Meteo API for temperature, humidity, rain, and wind speed, returning a SAFE / CAUTION / WAIT spray window.</div>
+        <div class="step"><strong>Step 3 — Gemini Vision + Safe Fallback:</strong> Gemini 2.5 Flash analyzes visible surface clues and returns a structured 4-stage farming coach. If the AI hits a rate limit or 503, the rule-based fallback kicks in automatically so the app never crashes.</div>
+        <div class="step"><strong>Step 4 — Action & Accessibility:</strong> Read the plan aloud with Web Speech or share a clean summary directly to WhatsApp.</div>
+        <div class="row">
+          <button class="btn-3d" onclick="jumpToScanner()">Try It Live →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: TRUST & SAFETY -->
+    <section id="slide-trust" class="slide-panel">
+      <div class="card tilt-card">
+        <h2>🛡️ Built on Agricultural Trust Standards</h2>
+        <div class="grid-2">
+          <div class="feature-3d">
+            <div class="feature-icon">✅</div>
+            <h3>What We Show</h3>
+            <p>Estimated surface soil profile, live weather with timestamps, realistic yield ranges, and explicit data source labels.</p>
+          </div>
+          <div class="feature-3d">
+            <div class="feature-icon">🚫</div>
+            <h3>What We Never Guess</h3>
+            <p>No fabricated lab pH/NPK values from phone photos, and no exact chemical or pesticide dosage instructions without a verified Soil Health Card.</p>
+          </div>
+        </div>
+        <div class="note">
+          <strong>Disclaimer:</strong> AgriSense is a decision-support assistant. Always confirm nutrient deficiencies and chemical dosages with a local soil testing lab or agriculture officer.
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
     const API_URL = "http://127.0.0.1:8000/analyze-soil";
     let lastSummary = "";
+
+    function goSlide(name, btn) {
+      document.querySelectorAll(".slide-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+      document.getElementById("slide-" + name).classList.add("active");
+      if (btn) btn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function jumpToScanner() {
+      goSlide("scanner", document.querySelectorAll(".nav-pill")[1]);
+    }
+    function jumpToTab(name) {
+      const idx = { overview: 0, scanner: 1, how: 2, trust: 3 }[name];
+      goSlide(name, document.querySelectorAll(".nav-pill")[idx]);
+    }
 
     const i18n = {
       en: {
@@ -509,36 +553,29 @@
       });
     }
 
-    // Subtle 3D tilt effect on desktop cards
+    // 3D Tilt Effect on Cards
     document.querySelectorAll(".tilt-card").forEach(card => {
       card.addEventListener("mousemove", (e) => {
         const rect = card.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width - 0.5;
         const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `rotateY(${x * 5}deg) rotateX(${-y * 4}deg) translateZ(6px)`;
+        card.style.transform = `perspective(1200px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg) translateZ(6px)`;
       });
       card.addEventListener("mouseleave", () => {
-        card.style.transform = "rotateY(0deg) rotateX(0deg) translateZ(0px)";
+        card.style.transform = "perspective(1200px) rotateY(0deg) rotateX(0deg) translateZ(0px)";
       });
     });
 
     document.getElementById("soil_image").addEventListener("change", (e) => {
       const file = e.target.files[0];
       const img = document.getElementById("preview");
-      if (file) {
-        img.src = URL.createObjectURL(file);
-        img.style.display = "block";
-      } else {
-        img.style.display = "none";
-      }
+      if (file) { img.src = URL.createObjectURL(file); img.style.display = "block"; }
+      else { img.style.display = "none"; }
     });
 
     function getGPS() {
       const status = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) {
-        status.textContent = "Geolocation not supported in this browser.";
-        return;
-      }
+      if (!navigator.geolocation) { status.textContent = "Geolocation not supported."; return; }
       status.textContent = "Locking GPS...";
       navigator.geolocation.getCurrentPosition(
         (pos) => {
