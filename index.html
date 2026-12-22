@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgriSense — Interactive 3D Farming Guide</title>
+  <title>AgriSense — 3D AI Farming Guide</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#070907" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,7 +37,7 @@
 
     .serif-it { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; }
 
-    /* Ambient Flowing 3D Horizon Grid */
+    /* Flowing 3D Horizon Grid */
     .horizon-grid {
       position: fixed; left: -20%; right: -20%; bottom: -140px; height: 52vh;
       perspective: 420px; pointer-events: none; z-index: 0; overflow: hidden; opacity: 0.36;
@@ -60,7 +60,7 @@
       position: sticky; top: 0; z-index: 80;
       display: flex; align-items: center; justify-content: space-between;
       padding: 14px 28px;
-      background: rgba(7, 9, 7, 0.65);
+      background: rgba(7, 9, 7, 0.68);
       backdrop-filter: blur(22px);
       border-bottom: 1px solid rgba(242, 240, 230, 0.09);
       gap: 12px; flex-wrap: wrap;
@@ -71,6 +71,15 @@
       background: radial-gradient(circle at 35% 35%, #d8c89e, #5e744e 65%, #070907);
       box-shadow: 0 0 20px rgba(163, 189, 140, 0.5);
     }
+    .hud-pills { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .hud-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.7rem;
+      color: var(--muted); background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(242,240,230,0.12);
+    }
+    .hud-pill b { color: var(--gold); font-weight: 500; }
+    @media (max-width: 720px) { .hud-pills { display: none; } }
+
     select#language {
       background: rgba(255,255,255,0.06); color: var(--cream);
       border: 1px solid var(--border); border-radius: 999px;
@@ -117,7 +126,7 @@
     }
     .shell::before, .opt-card::before {
       content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(216,200,158,0.15), rgba(163,189,140,0.06) 35%, transparent 70%);
+      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(216,200,158,0.16), rgba(163,189,140,0.06) 35%, transparent 70%);
       opacity: 0; transition: opacity 0.3s ease; z-index: 0;
     }
     .shell:hover::before, .opt-card:hover::before { opacity: 1; }
@@ -131,20 +140,19 @@
 
     /* Interactive Playground Canvas Box */
     .play-stage {
-      position: relative; width: 100%; height: 210px;
+      position: relative; width: 100%; height: 220px;
       border-radius: 20px; overflow: hidden;
       border: 1px solid var(--border);
-      background: radial-gradient(circle at center, rgba(163,189,140,0.08), rgba(7,9,7,0.88) 72%);
+      background: radial-gradient(circle at center, rgba(163,189,140,0.09), rgba(7,9,7,0.9) 74%);
       margin-bottom: 22px;
       box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.6);
-      cursor: crosshair;
-      touch-action: none;
+      cursor: crosshair; touch-action: none;
     }
     .play-stage canvas { width: 100%; height: 100%; display: block; }
     .play-hint {
       position: absolute; bottom: 12px; left: 14px;
       padding: 5px 12px; border-radius: 999px;
-      background: rgba(7, 9, 7, 0.76); border: 1px solid var(--border);
+      background: rgba(7, 9, 7, 0.78); border: 1px solid var(--border);
       font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold);
       pointer-events: none;
     }
@@ -172,9 +180,9 @@
     @keyframes sweep { to { transform: rotate(360deg); } }
     .temp-pill { padding: 8px 15px; border-radius: 999px; background: var(--cream); color: #070907; font-size: 0.86rem; font-weight: 600; flex-shrink: 0; }
 
-    /* Slide 5: 3D Gyroscope + Particle Globe */
+    /* Slide 5: 3D Gyroscope + Particle Globe + Orbiting Satellite */
     .core-stage {
-      position: relative; width: min(370px, 80vw); height: min(370px, 80vw);
+      position: relative; width: min(380px, 82vw); height: min(380px, 82vw);
       margin: 4px auto 14px; display: grid; place-items: center; perspective: 900px;
     }
     .core-stage #globeCanvas { position: relative; z-index: 2; width: 100%; height: 100%; cursor: grab; touch-action: none; }
@@ -182,10 +190,16 @@
     .gyro-ring { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; border: 1px solid rgba(216,200,158,0.28); }
     .ring-1 { width: 96%; height: 96%; border-color: rgba(163,189,140,0.45); animation: gyro1 14s linear infinite; }
     .ring-2 { width: 82%; height: 82%; border-color: rgba(216,200,158,0.4); border-style: dashed; animation: gyro2 18s linear infinite reverse; }
+    .ring-3 { width: 106%; height: 106%; border-color: rgba(242,240,230,0.16); animation: gyro3 24s linear infinite; }
+    .sat-dot {
+      position: absolute; top: -5px; left: 50%; width: 9px; height: 9px; border-radius: 50%;
+      background: var(--gold); box-shadow: 0 0 16px var(--gold);
+    }
     .radar-pulse { position: absolute; width: 54%; height: 54%; border-radius: 50%; border: 1px solid rgba(163,189,140,0.5); animation: radarOut 3.4s ease-out infinite; pointer-events: none; }
     .radar-pulse.p2 { animation-delay: 1.7s; }
     @keyframes gyro1 { from { transform: rotateX(68deg) rotateY(18deg) rotateZ(0); } to { transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg); } }
     @keyframes gyro2 { from { transform: rotateX(-55deg) rotateY(42deg) rotateZ(0); } to { transform: rotateX(-55deg) rotateY(42deg) rotateZ(360deg); } }
+    @keyframes gyro3 { from { transform: rotateX(78deg) rotateY(-25deg) rotateZ(0); } to { transform: rotateX(78deg) rotateY(-25deg) rotateZ(360deg); } }
     @keyframes radarOut { 0% { transform: scale(0.85); opacity: 0.7; } 100% { transform: scale(1.9); opacity: 0; } }
 
     .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
@@ -239,6 +253,11 @@
 
   <header>
     <div class="brand" onclick="goSlide(0)"><span class="brand-mark"></span> AgriSense</div>
+    <div class="hud-pills">
+      <div class="hud-pill">Season: <b id="hudSeason">Kharif</b></div>
+      <div class="hud-pill">Water: <b id="hudWater">Rain-fed</b></div>
+      <div class="hud-pill">GPS: <b id="hudGps">Standby</b></div>
+    </div>
     <select id="language" onchange="applyLang()">
       <option value="en">English</option>
       <option value="te">తెలుగు</option>
@@ -262,16 +281,16 @@
   </div>
 
   <main>
-    <!-- SLIDE 1: INTERACTIVE GOLDEN SEED FIELD -->
+    <!-- SLIDE 1: CONSTELLATION SEED FIELD -->
     <section class="slide active" id="slide-0">
       <div class="shell tilt">
         <div class="eyebrow" id="s0Eye">For farmers who refuse to farm blind</div>
         <div class="play-stage">
           <canvas id="seedCanvas"></canvas>
-          <span class="play-hint">Touch or swipe to scatter the golden seeds</span>
+          <span class="play-hint">Swipe to connect & scatter the 3D seed constellation</span>
         </div>
         <h1 id="s0Title">Become the most <span class="serif-it">aware</span> grower on your land.</h1>
-        <p class="lead" id="s0Sub">Every slide has a live interactive 3D toy matching what it asks — scatter seeds, stir weather, ripple water, lock GPS radar, and spin the biosphere core.</p>
+        <p class="lead" id="s0Sub">Every slide responds to your touch with live 3D constellation seeds, weather gusts, elliptical water ripples, GPS radar, and an orbiting biosphere core.</p>
         <div class="actions">
           <span class="muted">English • తెలుగు • हिन्दी</span>
           <button class="btn-pill" id="btnStart" onclick="goSlide(1)">Begin Interactive Scan →</button>
@@ -279,14 +298,14 @@
       </div>
     </section>
 
-    <!-- SLIDE 2: INTERACTIVE SEASON WEATHER -->
+    <!-- SLIDE 2: INTERACTIVE WEATHER TOY -->
     <section class="slide" id="slide-1">
       <div class="shell tilt">
         <div class="eyebrow">Slide 2 of 6 • Live Weather Toy</div>
         <h2>Choose your <span class="serif-it">growing season.</span></h2>
         <div class="play-stage">
           <canvas id="seasonCanvas"></canvas>
-          <span class="play-hint" id="seasonBadge">Touch & drag to stir monsoon rain</span>
+          <span class="play-hint" id="seasonBadge">Touch, drag, or tap to stir monsoon rain</span>
         </div>
         <div class="options-grid">
           <div class="opt-card selected" data-val="Kharif (Monsoon)" onclick="pickSeason(this, 'kharif')">
@@ -306,14 +325,14 @@
       </div>
     </section>
 
-    <!-- SLIDE 3: INTERACTIVE WATER RIPPLE SURFACE -->
+    <!-- SLIDE 3: 3D ELLIPTICAL WATER RIPPLE SURFACE -->
     <section class="slide" id="slide-2">
       <div class="shell tilt">
         <div class="eyebrow">Slide 3 of 6 • Touch Water Surface</div>
         <h2>Select your <span class="serif-it">water source.</span></h2>
         <div class="play-stage">
           <canvas id="waterCanvas"></canvas>
-          <span class="play-hint">Tap or drag your finger to make ripples</span>
+          <span class="play-hint">Tap or drag for 3D elliptical water ripples</span>
         </div>
         <div class="options-grid">
           <div class="opt-card selected" data-val="Rain-fed" onclick="pickWater(this)"><span class="icon">☁️</span><h3>Rain-fed</h3><p>Depends on natural rainfall.</p></div>
@@ -363,17 +382,18 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: DRAGGABLE 3D BIOSPHERE CORE -->
+    <!-- SLIDE 5: DRAGGABLE 3D BIOSPHERE CORE + ORBITING SATELLITE -->
     <section class="slide" id="slide-4">
       <div class="shell tilt" style="text-align:center;">
         <div class="eyebrow">Slide 5 of 6 • AI Weather & Soil Core</div>
         <h2>AgriSense understands <span class="serif-it">your next move.</span></h2>
-        <p class="lead" style="margin:0 auto 6px;">Drag to spin the 3D biosphere core inside the orbital rings, then run the live FastAPI analysis.</p>
+        <p class="lead" style="margin:0 auto 6px;">Drag to spin the 3D biosphere core inside the triple orbital rings, then run the live FastAPI analysis.</p>
         <div class="core-stage">
           <div class="radar-pulse"></div>
           <div class="radar-pulse p2"></div>
-          <div class="gyro-ring ring-1"></div>
+          <div class="gyro-ring ring-1"><span class="sat-dot"></span></div>
           <div class="gyro-ring ring-2"></div>
+          <div class="gyro-ring ring-3"></div>
           <canvas id="globeCanvas"></canvas>
         </div>
         <div class="actions">
@@ -433,50 +453,73 @@
       el.addEventListener("mouseleave", () => { el.style.transform = "perspective(1500px) rotateY(0) rotateX(0)"; });
     });
 
-    // SLIDE 1: Interactive Golden Seed Particle Cloud
+    // SLIDE 1: 3D Constellation Seed Field
     const seedC = document.getElementById("seedCanvas"), seedX = seedC.getContext("2d");
     let seeds = [], sPtr = { x: -999, y: -999 };
     function sizeSeed() {
-      seedC.width = seedC.clientWidth || 720; seedC.height = seedC.clientHeight || 210;
-      seeds = Array.from({ length: 95 }, () => {
+      seedC.width = seedC.clientWidth || 720; seedC.height = seedC.clientHeight || 220;
+      seeds = Array.from({ length: 65 }, () => {
         const bx = Math.random() * seedC.width, by = Math.random() * seedC.height;
-        return { x: bx, y: by, bx, by, vx: 0, vy: 0, r: Math.random() * 2.4 + 1.1, gold: Math.random() > 0.4 };
+        return { x: bx, y: by, bx, by, vx: 0, vy: 0, r: Math.random() * 2.5 + 1.2, gold: Math.random() > 0.4 };
       });
     }
     seedC.addEventListener("pointermove", e => { const r = seedC.getBoundingClientRect(); sPtr = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-    seedC.addEventListener("pointerdown", e => { const r = seedC.getBoundingClientRect(); sPtr = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    seedC.addEventListener("pointerdown", e => {
+      const r = seedC.getBoundingClientRect();
+      sPtr = { x: e.clientX - r.left, y: e.clientY - r.top };
+      seeds.forEach(p => {
+        const dx = p.x - sPtr.x, dy = p.y - sPtr.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 140) { p.vx += (dx / d) * 6; p.vy += (dy / d) * 6; }
+      });
+    });
     seedC.addEventListener("pointerleave", () => { sPtr = { x: -999, y: -999 }; });
     sizeSeed();
     (function drawSeeds() {
       if (seedC.width > 0) {
         seedX.clearRect(0, 0, seedC.width, seedC.height);
-        seeds.forEach(p => {
+        for (let i = 0; i < seeds.length; i++) {
+          const p = seeds[i];
           const dx = p.x - sPtr.x, dy = p.y - sPtr.y, dist = Math.hypot(dx, dy);
-          if (dist < 85 && dist > 0) {
-            const f = (85 - dist) / 85 * 2.6;
+          if (dist < 90 && dist > 0) {
+            const f = (90 - dist) / 90 * 2.8;
             p.vx += (dx / dist) * f; p.vy += (dy / dist) * f;
           }
           p.vx += (p.bx - p.x) * 0.04; p.vy += (p.by - p.y) * 0.04;
-          p.vx *= 0.86; p.vy *= 0.86;
-          p.x += p.vx; p.y += p.vy;
-          seedX.fillStyle = p.gold ? "rgba(216,200,158,0.85)" : "rgba(163,189,140,0.8)";
+          p.vx *= 0.86; p.vy *= 0.86; p.x += p.vx; p.y += p.vy;
+          for (let j = i + 1; j < seeds.length; j++) {
+            const q = seeds[j], d = Math.hypot(p.x - q.x, p.y - q.y);
+            if (d < 78) {
+              seedX.strokeStyle = `rgba(216, 200, 158, ${(1 - d / 78) * 0.28})`;
+              seedX.lineWidth = 0.9;
+              seedX.beginPath(); seedX.moveTo(p.x, p.y); seedX.lineTo(q.x, q.y); seedX.stroke();
+            }
+          }
+          seedX.fillStyle = p.gold ? "rgba(216,200,158,0.9)" : "rgba(163,189,140,0.85)";
           seedX.beginPath(); seedX.arc(p.x, p.y, p.r, 0, Math.PI * 2); seedX.fill();
-        });
+        }
       }
       requestAnimationFrame(drawSeeds);
     })();
 
-    // SLIDE 2: Interactive Weather Toy (Rain / Mist / Heat)
+    // SLIDE 2: Interactive Weather Toy (Rain / Mist / Heat + Tap Gust)
     const sc = document.getElementById("seasonCanvas"), sx = sc.getContext("2d");
     let wPtr = { x: -999, y: -999 };
-    let sDrops = Array.from({ length: 80 }, () => ({ x: Math.random() * 900, y: Math.random() * 210, v: Math.random() * 4 + 3, r: Math.random() * 2.6 + 1 }));
-    function sizeSeason() { sc.width = sc.clientWidth || 720; sc.height = sc.clientHeight || 210; }
+    let sDrops = Array.from({ length: 80 }, () => ({ x: Math.random() * 900, y: Math.random() * 220, v: Math.random() * 4 + 3, r: Math.random() * 2.6 + 1 }));
+    function sizeSeason() { sc.width = sc.clientWidth || 720; sc.height = sc.clientHeight || 220; }
     sc.addEventListener("pointermove", e => { const r = sc.getBoundingClientRect(); wPtr = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    sc.addEventListener("pointerdown", e => {
+      const r = sc.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      sDrops.forEach(d => {
+        const dx = d.x - px, dy = d.y - py, dist = Math.hypot(dx, dy) || 1;
+        if (dist < 130) { d.x += (dx / dist) * 28; d.y += (dy / dist) * 18; }
+      });
+    });
     sc.addEventListener("pointerleave", () => { wPtr = { x: -999, y: -999 }; });
     function pickSeason(el, mode) {
       el.parentElement.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
       el.classList.add("selected"); selectedSeason = el.dataset.val; seasonMode = mode;
-      const lbls = { kharif: "Touch & drag to stir monsoon rain", rabi: "Touch & drag to part morning mist", zaid: "Touch & drag to scatter heat embers" };
+      document.getElementById("hudSeason").textContent = selectedSeason.split(" ")[0];
+      const lbls = { kharif: "Touch, drag, or tap to stir monsoon rain", rabi: "Touch, drag, or tap to part morning mist", zaid: "Touch, drag, or tap to scatter heat embers" };
       document.getElementById("seasonBadge").textContent = lbls[mode];
     }
     (function drawSeason() {
@@ -505,29 +548,30 @@
       requestAnimationFrame(drawSeason);
     })();
 
-    // SLIDE 3: Interactive Touch Water Ripple Surface
+    // SLIDE 3: 3D Elliptical Water Ripple Surface
     const wc = document.getElementById("waterCanvas"), wx = wc.getContext("2d");
     let ripples = [];
-    function sizeWater() { wc.width = wc.clientWidth || 720; wc.height = wc.clientHeight || 210; }
-    function addRipple(x, y) { ripples.push({ x, y, r: 4, a: 0.95 }); }
+    function sizeWater() { wc.width = wc.clientWidth || 720; wc.height = wc.clientHeight || 220; }
+    function addRipple(x, y) { ripples.push({ x, y, r: 6, a: 0.95 }); }
     wc.addEventListener("pointerdown", e => { const r = wc.getBoundingClientRect(); addRipple(e.clientX - r.left, e.clientY - r.top); });
     wc.addEventListener("pointermove", e => {
-      if (e.buttons === 1 || e.pointerType === "touch") { const r = wc.getBoundingClientRect(); if (Math.random() < 0.4) addRipple(e.clientX - r.left, e.clientY - r.top); }
+      if (e.buttons === 1 || e.pointerType === "touch") { const r = wc.getBoundingClientRect(); if (Math.random() < 0.45) addRipple(e.clientX - r.left, e.clientY - r.top); }
     });
     function pickWater(el) {
       el.parentElement.querySelectorAll(".opt-card").forEach(c => c.classList.remove("selected"));
       el.classList.add("selected"); selectedWater = el.dataset.val;
+      document.getElementById("hudWater").textContent = selectedWater;
       addRipple(wc.width / 2, wc.height / 2);
     }
     (function drawWater() {
       if (wc.width > 0) {
         wx.clearRect(0, 0, wc.width, wc.height);
-        if (Math.random() < 0.028) addRipple(Math.random() * wc.width, Math.random() * wc.height);
+        if (Math.random() < 0.03) addRipple(Math.random() * wc.width, Math.random() * wc.height);
         ripples.forEach((rp, i) => {
-          rp.r += 2.3; rp.a -= 0.014;
+          rp.r += 2.6; rp.a -= 0.014;
           if (rp.a <= 0) { ripples.splice(i, 1); return; }
           wx.strokeStyle = `rgba(163,189,140,${rp.a})`; wx.lineWidth = 1.6;
-          wx.beginPath(); wx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); wx.stroke();
+          wx.beginPath(); wx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.48, 0, 0, Math.PI * 2); wx.stroke();
         });
       }
       requestAnimationFrame(drawWater);
@@ -537,8 +581,8 @@
     const gc = document.getElementById("globeCanvas"), gx = gc.getContext("2d");
     const DPR = window.devicePixelRatio || 1;
     function sizeGlobe() { const s = gc.clientWidth || 350; gc.width = s * DPR; gc.height = s * DPR; gx.setTransform(DPR, 0, 0, DPR, 0, 0); }
-    const gPts = Array.from({ length: 380 }, (_, i) => {
-      const y = 1 - (i / 379) * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963;
+    const gPts = Array.from({ length: 400 }, (_, i) => {
+      const y = 1 - (i / 399) * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963;
       return { x: Math.cos(t) * r, y, z: Math.sin(t) * r, s: Math.random() * 2 + 0.8, c: Math.random() > 0.35 ? "163,189,140" : "216,200,158" };
     });
     let rY = 0, rX = 0.22, tRX = 0.22, gDrag = false, lx = 0, ly = 0;
@@ -549,7 +593,7 @@
       const w = gc.clientWidth || 350, h = gc.clientHeight || 350, cx = w / 2, cy = h / 2, R = w * 0.35;
       if (w > 0) {
         gx.clearRect(0, 0, w, h);
-        if (!gDrag) rY += 0.004;
+        if (!gDrag) rY += 0.0042;
         rX += (tRX - rX) * 0.06;
         const cY = Math.cos(rY), sY = Math.sin(rY), cX = Math.cos(rX), sX = Math.sin(rX);
         gPts.forEach(p => {
@@ -565,7 +609,7 @@
 
     // Multi-language UI (English, Telugu, Hindi)
     const I18N = {
-      en: { s0Eye: "For farmers who refuse to farm blind", s0Title: "Become the most <span class='serif-it'>aware</span> grower on your land.", s0Sub: "Every slide has a live interactive 3D toy matching what it asks — scatter seeds, stir weather, ripple water, lock GPS radar, and spin the biosphere core.", btnStart: "Begin Interactive Scan →", lblLoc: "Location / Area Name", lblAcres: "Land Size (acres)", lblSoil: "Simple Soil Clues (color, stickiness, drainage)", lblPhoto: "Optional Soil Photo (daylight surface shot)", btnGps: "Lock Live GPS", btnAnalyze: "Generate My Field Plan →" },
+      en: { s0Eye: "For farmers who refuse to farm blind", s0Title: "Become the most <span class='serif-it'>aware</span> grower on your land.", s0Sub: "Every slide responds to your touch with live 3D constellation seeds, weather gusts, elliptical water ripples, GPS radar, and an orbiting biosphere core.", btnStart: "Begin Interactive Scan →", lblLoc: "Location / Area Name", lblAcres: "Land Size (acres)", lblSoil: "Simple Soil Clues (color, stickiness, drainage)", lblPhoto: "Optional Soil Photo (daylight surface shot)", btnGps: "Lock Live GPS", btnAnalyze: "Generate My Field Plan →" },
       te: { s0Eye: "తెలివైన వ్యవసాయం కోరుకునే రైతుల కోసం", s0Title: "మీ భూమిపై అత్యంత <span class='serif-it'>అవగాహన</span> గల రైతుగా మారండి.", s0Sub: "ప్రతి స్లైడ్‌లో మీ స్పర్శకు స్పందించే లైవ్ 3D యానిమేషన్ ఉంటుంది — విత్తనాలను కదపండి, వాతావరణాన్ని చూడండి, నీటి అలలు చేయండి.", btnStart: "ప్రారంభించండి →", lblLoc: "ప్రాంతం / గ్రామం పేరు", lblAcres: "భూమి విస్తీర్ణం (ఎకరాలు)", lblSoil: "మట్టి సూచనలు (రంగు, తేమ, నీటి నిల్వ)", lblPhoto: "మట్టి ఫోటో (ఐచ్ఛికం — పగటి వెలుతురులో)", btnGps: "లైవ్ GPS లాక్ చేయండి", btnAnalyze: "పంట ప్రణాళిక రూపొందించండి →" },
       hi: { s0Eye: "समझदारी से खेती करने वाले किसानों के लिए", s0Title: "अपनी ज़मीन के सबसे <span class='serif-it'>जागरूक</span> किसान बनें।", s0Sub: "हर स्लाइड में आपके टच से चलने वाला लाइव 3D एनिमेशन है — सुनहरे बीज बिखेरें, मौसम चलाएं, पानी की लहरें बनाएं और GPS राडार लॉक करें।", btnStart: "स्कैन शुरू करें →", lblLoc: "स्थान / क्षेत्र का नाम", lblAcres: "खेत का आकार (एकड़)", lblSoil: "मिट्टी के संकेत (रंग, नमी, जल निकासी)", lblPhoto: "मिट्टी की फोटो (वैकल्पिक — दिन की रोशनी में)", btnGps: "लाइव GPS लॉक करें", btnAnalyze: "खेत की योजना बनाएं →" }
     };
@@ -595,6 +639,7 @@
           const lat = pos.coords.latitude.toFixed(5), lon = pos.coords.longitude.toFixed(5);
           document.getElementById("lat").value = lat; document.getElementById("lon").value = lon;
           coordsEl.textContent = `${lat}, ${lon}`; st.textContent = `Locked (${lat}, ${lon})`;
+          document.getElementById("hudGps").textContent = "Locked";
           const lang = document.getElementById("language").value || "en";
           try {
             const geo = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=${lang}`)).json();
